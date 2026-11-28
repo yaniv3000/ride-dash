@@ -23,9 +23,8 @@
 <div class="app">
   <header class="bar">
     <a class="btn small" id="backLink" href="./">&larr; Speedometer</a>
-    <h1 id="viewTitle">Ride Map</h1>
+    <h1>Ride Map</h1>
     <p class="live" id="live" role="status" hidden><span class="rec-dot"></span><span id="liveText">Recording</span></p>
-    <button type="button" class="btn small primary" id="viewBtn">Stats &rarr;</button>
     <div class="bar-actions">
       <button type="button" class="btn small primary" id="openBtn">Open GPX</button>
       <button type="button" class="btn small" id="backupBtn" disabled>Back up all</button>
@@ -45,11 +44,44 @@
     <section class="summary" id="summary" hidden>
       <h2 id="rideTitle"></h2>
       <p class="ride-sub" id="rideSub"></p>
+      <dl class="tiles">
+        <div class="tile"><dt>Distance</dt><dd class="digits"><b id="mDist"></b><small id="mDistU"></small></dd></div>
+        <button type="button" class="tile" id="topTile" title="Show where this happened"><span class="k">Top speed &#8599;</span><span class="digits v"><b id="mMax"></b><small id="mMaxU"></small></span></button>
+        <div class="tile"><dt>Moving avg</dt><dd class="digits"><b id="mAvg"></b><small id="mAvgU"></small></dd></div>
+        <div class="tile"><dt>Ride time</dt><dd class="digits"><b id="mTime"></b></dd></div>
+        <div class="tile"><dt>Moving time</dt><dd class="digits"><b id="mMoving"></b></dd></div>
+        <div class="tile"><dt>Climb</dt><dd class="digits"><b id="mClimb"></b><small id="mClimbU"></small></dd></div>
+      </dl>
       <div class="ride-actions">
         <button type="button" class="btn small primary" id="sendBtn">Download GPX</button>
         <button type="button" class="btn small" id="renameBtn">Rename</button>
         <button type="button" class="btn small" id="finishBtn" hidden>End and save</button>
         <button type="button" class="btn small danger" id="deleteBtn">Delete</button>
+      </div>
+      <div class="stops">
+        <h3 class="section-title">Stops</h3>
+        <dl class="tiles">
+          <div class="tile"><dt>Stops</dt><dd class="digits"><b id="stopCount">0</b></dd></div>
+          <div class="tile"><dt>Time stopped</dt><dd class="digits"><b id="stopTotal">0:00</b></dd></div>
+          <div class="tile"><dt>Longest</dt><dd class="digits"><b id="stopLongest">0:00</b></dd></div>
+        </dl>
+        <ol id="stopList"></ol>
+        <p class="stop-note" id="stopNote">Counts pauses of 1 minute or more, apart from the start and finish.</p>
+      </div>
+      <div class="more">
+        <h3 class="section-title">More stats</h3>
+        <dl class="tiles" id="moreTiles"></dl>
+      </div>
+      <div class="speeds">
+        <h3 class="section-title">Time at each speed (mph, while moving)</h3>
+        <ul id="speedRows"></ul>
+      </div>
+      <div class="splits">
+        <h3 class="section-title" id="splitsTitle">Mile splits</h3>
+        <table>
+          <thead><tr><th scope="col">#</th><th scope="col">Moving</th><th scope="col">Avg</th><th scope="col">Top</th></tr></thead>
+          <tbody id="splitRows"></tbody>
+        </table>
       </div>
     </section>
   </div>
@@ -105,40 +137,9 @@
       <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Position in ride">
       <span class="time digits" id="timeLabel">0:00 / 0:00</span>
     </div>
-  </section>
-  <!-- The Stats view: every number and graph for the chosen ride. -->
-  <section class="stats" id="stats" aria-label="Ride statistics">
-    <p class="stats-empty">No ride to show yet. Record one, or open a GPX file from the map view.</p>
-    <div class="stats-body" id="statsBody" hidden>
-      <dl class="tiles">
-        <div class="tile"><dt>Distance</dt><dd class="digits"><b id="mDist"></b><small id="mDistU"></small></dd></div>
-        <button type="button" class="tile" id="topTile" title="Show where this happened"><span class="k">Top speed &#8599;</span><span class="digits v"><b id="mMax"></b><small id="mMaxU"></small></span></button>
-        <div class="tile"><dt>Moving avg</dt><dd class="digits"><b id="mAvg"></b><small id="mAvgU"></small></dd></div>
-        <div class="tile"><dt>Ride time</dt><dd class="digits"><b id="mTime"></b></dd></div>
-        <div class="tile"><dt>Moving time</dt><dd class="digits"><b id="mMoving"></b></dd></div>
-        <div class="tile"><dt>Climb</dt><dd class="digits"><b id="mClimb"></b><small id="mClimbU"></small></dd></div>
-      </dl>
     <div class="charts">
       <figure class="chart"><figcaption id="speedCaption">Speed</figcaption><div class="plot plot-speed" id="speedChart"></div></figure>
       <figure class="chart" id="elevFigure"><figcaption id="elevCaption">Elevation</figcaption><div class="plot plot-elev" id="elevChart"></div></figure>
-    </div>
-      <div class="stops">
-        <h3 class="section-title">Stops</h3>
-        <dl class="tiles">
-          <div class="tile"><dt>Stops</dt><dd class="digits"><b id="stopCount">0</b></dd></div>
-          <div class="tile"><dt>Time stopped</dt><dd class="digits"><b id="stopTotal">0:00</b></dd></div>
-          <div class="tile"><dt>Longest</dt><dd class="digits"><b id="stopLongest">0:00</b></dd></div>
-        </dl>
-        <ol id="stopList"></ol>
-        <p class="stop-note" id="stopNote">Counts pauses of 1 minute or more, apart from the start and finish.</p>
-      </div>
-      <div class="splits">
-        <h3 class="section-title" id="splitsTitle">Mile splits</h3>
-        <table>
-          <thead><tr><th scope="col">#</th><th scope="col">Moving</th><th scope="col">Avg</th><th scope="col">Top</th></tr></thead>
-          <tbody id="splitRows"></tbody>
-        </table>
-      </div>
     </div>
   </section>
 </div>

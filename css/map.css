@@ -130,32 +130,44 @@
 #help a { color: var(--accent); }
 #help p b { color: var(--ink); }
 
-/* The Stats view. */
-.stats { order: 6; min-width: 0; padding: 0 12px max(24px, env(safe-area-inset-bottom)); }
-body:not(.view-stats) .stats { display: none; }
-.stats-empty { margin: 12px 0; color: var(--muted); }
-.stats-body:not([hidden]) { display: flex; flex-direction: column; gap: 16px; }
-.stats-body:not([hidden]) ~ .stats-empty, .stats:has(.stats-body:not([hidden])) .stats-empty { display: none; }
-.stats .tiles, .stats .stops, .stats .charts { margin: 0; }
-.view-stats .mapwrap, .view-stats .dock, .view-stats .ride-actions, .view-stats .map-tools, .view-stats .controls .bar-actions { display: none; }
-@media not all and (min-width: 900px) and (min-height: 560px) {
-  .view-stats .controls { order: 0; padding-top: max(10px, env(safe-area-inset-top)); }
-  .view-stats .rides { order: 1; }
-  .view-stats .summary { order: 2; padding-bottom: 4px; }
-  .view-stats .summary .ride-sub { margin-bottom: 4px; }
-}
-.nav-row .live { margin-inline: auto; }
-
-/* Phone: the map buttons sit in two short rows between Speedometer and Stats,
-   all reachable without scrolling. */
+/* Phone: the map buttons sit in two short rows beside Speedometer. */
 .controls .nav-row { align-items: stretch; gap: 6px; }
 .controls .nav-row > .btn { flex: none; padding: 6px 7px; font-size: 0.72rem; white-space: nowrap; }
-.controls .nav-row > #viewBtn { margin-left: auto; }
 .controls .nav-row .map-tools { flex: 1 1 auto; min-width: 0; gap: 4px; }
 .controls .nav-row .seg { border-radius: 9px; }
 .controls .nav-row .seg button { min-width: 0; min-height: 38px; padding: 0 2px; font-size: 0.72rem; white-space: nowrap; }
 .controls .live { justify-content: center; margin: 0; }
-.view-stats .controls .nav-row > .btn { min-height: 44px; font-size: 0.86rem; padding-inline: 14px; }
+
+/* Phone held sideways: the map takes the full height, with the buttons in a
+   narrow column on the right. Swipe on that column to scroll to the stats. */
+@media (orientation: landscape) and (max-height: 559px) {
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: auto; align-content: start; }
+  .app > *, .side > * { grid-column: 1 / -1; }
+  .controls { display: contents; }
+  .mapwrap { grid-column: 1; grid-row: 1; height: 100vh; height: 100dvh; min-height: 260px; }
+  .controls > .nav-row {
+    grid-column: 2; grid-row: 1; order: 0;
+    width: calc(96px + env(safe-area-inset-right, 0px));
+    height: 100vh; height: 100dvh; min-height: 260px;
+    flex-direction: column; justify-content: stretch; gap: 5px;
+    padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 6px;
+  }
+  .controls .nav-row > .btn { flex: 1 1 0; min-height: 0; padding: 2px; }
+  .controls .nav-row .map-tools { display: flex; flex-direction: column; flex: 5 1 0; min-height: 0; gap: 5px; }
+  .controls .nav-row .seg { flex-direction: column; min-height: 0; }
+  .controls .nav-row .seg:first-child { flex: 3 1 0; }
+  .controls .nav-row .seg:last-child { flex: 2 1 0; }
+  .controls .nav-row .seg button { flex: 1 1 0; min-height: 0; font-size: 0.78rem; }
+  .controls .nav-row .seg button + button { border-left: 0; border-top: 1px solid var(--line); }
+  .controls > .live { order: 1; padding-top: 8px; }
+  .controls > .bar-actions { order: 2; padding: 10px 12px 0; }
+  .readout { padding: 5px 10px 6px; min-width: 100px; }
+  .readout .r-speed b { font-size: 2.1rem; }
+  .readout .r-heading svg { width: 22px; height: 22px; }
+  .readout .r-heading span { font-size: 0.95rem; }
+  .readout .r-meta { font-size: 0.68rem; margin-top: 2px; }
+  .legend-step { width: 28px; }
+}
 
 /* Markers */
 .pin { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; color: #fff; font: 800 11px/1 system-ui, sans-serif; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55); }
@@ -213,6 +225,13 @@ button.tile:hover { border-color: var(--accent); }
 .stop-text { display: flex; flex-direction: column; min-width: 0; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stop-text strong { font-size: 0.92rem; color: var(--ink); }
 .stop-note { margin: 8px 0 0; font-size: 0.76rem; color: var(--muted); }
+
+.more, .speeds { margin-bottom: 18px; }
+.speeds ul { list-style: none; margin: 0; padding: 0; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.speeds li { display: grid; grid-template-columns: 3.6em minmax(0, 1fr) 8.5em; align-items: center; gap: 8px; padding: 3px 0; }
+.speeds li span:last-child { text-align: right; color: var(--muted); }
+.speed-track { height: 9px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+.speed-track i { display: block; height: 100%; background: var(--chart-speed); }
 
 .splits table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.86rem; }
 .splits th { text-align: right; font-size: 0.72rem; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
@@ -272,14 +291,7 @@ dialog input[type="text"] { width: 100%; padding: 11px 12px; border: 1px solid v
   .playback .time { margin-left: 0; min-width: 12ch; text-align: right; }
   .plot-speed { height: clamp(96px, 17vh, 190px); }
   .plot-elev { height: clamp(58px, 9vh, 105px); }
-
-  .view-stats .app { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "bar bar" "side stats"; }
-  .stats { grid-area: stats; overflow-y: auto; padding: 18px 24px 30px; }
-  .stats-body, .stats-empty { max-width: 1100px; margin-inline: auto; width: 100%; }
-  .stats .tiles:first-child { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .stats .charts { display: flex; flex-direction: column; }
-  .stats .plot-speed { height: 240px; }
-  .stats .plot-elev { height: 160px; }}
+}
 
 /* Short laptop screens: charts sit side by side so the map keeps its height. */
 @media (min-width: 900px) and (min-height: 560px) and (max-height: 780px) {

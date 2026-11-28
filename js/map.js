@@ -30,7 +30,6 @@
   let stickToLatest = false;
   let toastTimer = null;
   let selectCount = 0;
-  let needsFit = false; // the map couldn't be framed while it was off screen
 
   const speedChart = RD.createChart($('speedChart'), {
     colorVar: '--chart-speed', fromZero: true, onScrub: scrubTo,
@@ -236,6 +235,7 @@
   }
 
   function drawSplits() {
+    drawMore();
     drawStops();
     const u = RD.units.get();
     const length = 1 / u.dist;
@@ -247,8 +247,8 @@
       const show = () => {
         pause();
         cursorT = s.from.t;
-        showMap();
         drawCursor();
+        window.scrollTo(0, 0);
         if (!map) return;
         const part = current.points.filter((p) => p.t >= s.from.t && p.t <= s.to.t);
         if (part.length > 1) map.fitBounds(part.map((p) => [p.lat, p.lon]), { padding: [50, 50], maxZoom: 16 });
@@ -283,9 +283,10 @@
       button.addEventListener('click', () => {
         pause();
         cursorT = s.from;
-        showMap();
         drawCursor();
-        if (map) map.setView([s.lat, s.lon], 16);
+        if (!map) return;
+        map.setView([s.lat, s.lon], 16);
+        window.scrollTo(0, 0);
       });
       return node('li', {}, [button]);
     }));
@@ -293,6 +294,60 @@
 
   const coordinates = (s) =>
     `${Math.abs(s.lat).toFixed(5)}° ${s.lat < 0 ? 'S' : 'N'}, ${Math.abs(s.lon).toFixed(5)}° ${s.lon < 0 ? 'W' : 'E'}`;
+
+  function drawMore() {
+    const u = RD.units.get();
+    const { ride, points } = current;
+    const first = points[0];
+    const lastT = points[points.length - 1].t;
+    const total = lastT - ride.startedAt;
+    const dist = (metres) => (metres * u.dist).toFixed(1);
+    const height = (metres) => Math.round(metres * u.elev).toLocaleString();
+    const alts = points.filter((p) => p.alt != null).map((p) => p.alt);
+    const descent = climbOf(points.map((p) => ({ alt: p.alt == null ? null : -p.alt })));
+    let farthest = 0;
+    for (const p of points) farthest = Math.max(farthest, RD.geo.distance(first, p));
+    // Fastest full mile, judged on the time spent moving.
+    const miles = splitsOf(points, 1 / u.dist).filter((s) => !s.label.startsWith('+') && s.to.mt > s.from.mt);
+    const best = miles.reduce((a, s) => (!a || s.to.mt - s.from.mt < a.to.mt - a.from.mt ? s : a), null);
+
+    const stats = [
+      ['Started', RD.fmt.clock(ride.startedAt)],
+      [ride.status === 'recording' ? 'Latest' : 'Finished', RD.fmt.clock(lastT)],
+      ['Not moving', RD.fmt.duration(Math.max(0, total - ride.movingMs))],
+      ['Time moving', total > 0 ? String(Math.min(100, Math.round(ride.movingMs / total * 100))) : '--', total > 0 ? '%' : ''],
+      ['Overall avg', RD.fmt.speed(total > 0 ? ride.distance / (total / 1000) : 0, u), u.speedLabel],
+      ['Fastest mile', best ? RD.fmt.duration(best.to.mt - best.from.mt) : '--', best ? 'mile ' + best.label : ''],
+      ['From start, max', dist(farthest), u.distLabel],
+      ['Highest point', alts.length ? height(alts.reduce((a, b) => Math.max(a, b))) : '--', alts.length ? u.elevLabel : ''],
+      ['Lowest point', alts.length ? height(alts.reduce((a, b) => Math.min(a, b))) : '--', alts.length ? u.elevLabel : ''],
+      ['Descent', descent == null ? '--' : height(descent), descent == null ? '' : u.elevLabel],
+      ['GPS gaps', String(points[points.length - 1].seg)],
+      ['GPS points', points.length.toLocaleString()]
+    ];
+    $('moreTiles').replaceChildren(...stats.map(([label, value, unit]) =>
+      node('div', { className: 'tile' }, [
+        node('dt', { textContent: label }),
+        node('dd', { className: 'digits' }, [node('b', { textContent: value }), node('small', { textContent: unit || '' })])
+      ])));
+
+    // Moving time in each 10 mph band.
+    const bands = new Array(9).fill(0);
+    for (let i = 1; i < points.length; i++) {
+      const moved = points[i].mt - points[i - 1].mt;
+      if (moved > 0) bands[Math.min(8, Math.floor((points[i].v || 0) * u.speed / 10))] += moved;
+    }
+    const sum = bands.reduce((a, b) => a + b, 0);
+    $('speedRows').replaceChildren(...bands.map((ms, i) => {
+      const bar = node('i');
+      bar.style.width = (sum ? ms / sum * 100 : 0) + '%';
+      return node('li', {}, [
+        node('span', { textContent: i === 8 ? '80+' : `${i * 10}–${i * 10 + 10}` }),
+        node('span', { className: 'speed-track' }, [bar]),
+        node('span', { textContent: `${RD.fmt.duration(ms)} · ${sum ? Math.round(ms / sum * 100) : 0}%` })
+      ]);
+    }));
+  }
 
   function speedBands() {
     const u = RD.units.get();
@@ -404,8 +459,6 @@
 
   function fitRide() {
     if (!map || !current) return;
-    if (inStats()) { needsFit = true; return; }
-    needsFit = false;
     map.invalidateSize({ pan: false });
     const wide = $('map').clientWidth > 700;
     map.fitBounds(current.points.map((p) => [p.lat, p.lon]), {
@@ -478,7 +531,7 @@
   }
 
   function keepRiderInView() {
-    if (!map || !follow || !rider || inStats()) return;
+    if (!map || !follow || !rider) return;
     const size = map.getSize();
     const at = map.latLngToContainerPoint(rider.getLatLng());
     // Move only when the marker is about to leave, so a whole-ride view stays put.
@@ -491,7 +544,6 @@
   function showPanels(has) {
     $('summary').hidden = !has;
     $('dock').hidden = !has;
-    $('statsBody').hidden = !has;
     $('readout').hidden = !has;
     $('empty').hidden = has;
     if (!has) $('legend').hidden = true;
@@ -534,9 +586,9 @@
       // A ride being recorded opens at the newest point, others at the start.
       const live = recorder.ride && recorder.ride.id === current.ride.id;
       cursorT = current.points[live ? current.points.length - 1 : 0].t;
-      history.replaceState(null, '', '?ride=' + encodeURIComponent(current.ride.id) + location.hash);
+      history.replaceState(null, '', '?ride=' + encodeURIComponent(current.ride.id));
     } else {
-      history.replaceState(null, '', location.pathname + location.hash);
+      history.replaceState(null, '', location.pathname);
     }
     drawAll(true);
     if (!current && rides.some((r) => r.id === id)) toast('This ride is waiting for its first GPS point.');
@@ -796,8 +848,8 @@
       if (!fastest) return;
       pause();
       cursorT = fastest.t;
-      showMap();
       drawCursor();
+      window.scrollTo(0, 0);
       if (map) map.setView([fastest.lat, fastest.lon], Math.max(map.getZoom(), 15));
     });
 
@@ -851,36 +903,6 @@
     });
   }
 
-  // ---------- Map and Stats views ----------
-  // Both live in this one page, so switching never interrupts a recording.
-
-  function inStats() { return document.body.classList.contains('view-stats'); }
-
-  function setView() {
-    const stats = location.hash === '#stats';
-    const changed = stats !== inStats();
-    if (stats) pause();
-    document.body.classList.toggle('view-stats', stats);
-    $('viewBtn').innerHTML = stats ? '&larr; Map' : 'Stats &rarr;';
-    $('viewTitle').textContent = stats ? 'Ride Stats' : 'Ride Map';
-    document.title = stats ? 'Ride Stats' : 'Ride Map';
-    if (changed) window.scrollTo(0, 0);
-    if (!stats && map) {
-      map.invalidateSize({ pan: false });
-      if (changed && current) {
-        drawTrack(needsFit);
-        drawCursor();
-      }
-    }
-  }
-
-  function goTo(view) {
-    history.pushState(null, '', location.pathname + location.search + (view === 'stats' ? '#stats' : ''));
-    setView();
-  }
-
-  function showMap() { if (inStats()) goTo('map'); else window.scrollTo(0, 0); }
-
   // Laptop: buttons sit in the header and over the map. Phone: below the map.
   function arrangeButtons() {
     const wide = window.matchMedia('(min-width: 900px) and (min-height: 560px)');
@@ -889,18 +911,17 @@
     const bar = document.querySelector('.bar');
     const back = $('backLink');
     const live = $('live');
-    const view = $('viewBtn');
     const nav = node('div', { className: 'nav-row' });
     const place = () => {
       if (wide.matches) {
         bar.prepend(back);
-        bar.querySelector('h1').after(live, view);
+        bar.querySelector('h1').after(live);
         bar.append(actions);
         document.querySelector('.mapwrap').append(tools);
         nav.remove();
       } else {
         // The title bar is hidden, so the way back leads the buttons.
-        nav.append(back, tools, view);
+        nav.append(back, tools);
         $('controls').append(nav, live, actions);
       }
     };    wide.addEventListener('change', place);
@@ -909,12 +930,8 @@
 
   async function start() {
     wire();
-    arrangeButtons();
-    $('viewBtn').addEventListener('click', () => goTo(inStats() ? 'map' : 'stats'));
-    window.addEventListener('popstate', setView);
-    window.addEventListener('hashchange', setView);
-    setView();
-    setupMap();    await loadRides();
+    arrangeButtons();    setupMap();
+    await loadRides();
 
     // A ride still recording carries on here, so switching pages loses nothing.
     const open = rides.find((r) => r.status === 'recording' && Date.now() - (r.lastT || r.createdAt) < RD.RESUME_WINDOW_MS);

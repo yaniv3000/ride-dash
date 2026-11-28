@@ -110,8 +110,8 @@
    show the first row of buttons underneath. */
 @media not all and (min-width: 900px) and (min-height: 560px) {
   .bar { display: none; }
-  .mapwrap { order: 0; height: calc(100vh - 56px); height: calc(100dvh - 56px - env(safe-area-inset-bottom, 0px) * 0.6); min-height: 260px; }
-  .controls { padding-top: 6px; }
+  .mapwrap { order: 0; height: calc(100vh - 92px); height: calc(100dvh - 92px - env(safe-area-inset-bottom, 0px) * 0.6); min-height: 260px; }
+  .controls { padding: 6px 8px 0; }
   .mapwrap .readout { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); }
   .legend { left: max(10px, env(safe-area-inset-left)); }
   .controls { order: 1; }
@@ -145,6 +145,17 @@ body:not(.view-stats) .stats { display: none; }
   .view-stats .summary .ride-sub { margin-bottom: 4px; }
 }
 .nav-row .live { margin-inline: auto; }
+
+/* Phone: the map buttons sit in two short rows between Speedometer and Stats,
+   all reachable without scrolling. */
+.controls .nav-row { align-items: stretch; gap: 6px; }
+.controls .nav-row > .btn { flex: none; padding: 6px 7px; font-size: 0.72rem; white-space: nowrap; }
+.controls .nav-row > #viewBtn { margin-left: auto; }
+.controls .nav-row .map-tools { flex: 1 1 auto; min-width: 0; gap: 4px; }
+.controls .nav-row .seg { border-radius: 9px; }
+.controls .nav-row .seg button { min-width: 0; min-height: 38px; padding: 0 2px; font-size: 0.72rem; white-space: nowrap; }
+.controls .live { justify-content: center; margin: 0; }
+.view-stats .controls .nav-row > .btn { min-height: 44px; font-size: 0.86rem; padding-inline: 14px; }
 
 /* Markers */
 .pin { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; color: #fff; font: 800 11px/1 system-ui, sans-serif; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55); }

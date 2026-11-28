@@ -900,8 +900,8 @@
         nav.remove();
       } else {
         // The title bar is hidden, so the way back leads the buttons.
-        nav.append(back, live, view);
-        $('controls').append(nav, tools, actions);
+        nav.append(back, tools, view);
+        $('controls').append(nav, live, actions);
       }
     };    wide.addEventListener('change', place);
     place();

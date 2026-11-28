@@ -800,7 +800,7 @@
       $('themeBtn').textContent = 'Light: ' + RideTheme.label();
     }
     $('themeBtn').addEventListener('click', () => { RideTheme.next(); labelButtons(); });
-    document.addEventListener('themechange', () => setBasemap(chosenBasemap()));
+    document.addEventListener('themechange', () => { labelButtons(); setBasemap(chosenBasemap()); });
     labelButtons();
 
     window.addEventListener('pageshow', async (e) => {

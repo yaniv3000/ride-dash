@@ -490,7 +490,7 @@
 
   function labelButtons() {
     document.querySelectorAll('[data-mode]').forEach((button) =>
-      button.setAttribute('aria-pressed', String(button.dataset.mode === RideTheme.choice())));
+      button.setAttribute('aria-pressed', String(button.dataset.mode === RideTheme.mode())));
   }
   document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => {
     RideTheme.set(button.dataset.mode);
@@ -525,6 +525,9 @@
 
   // Coming back with the browser's Back button can show an out-of-date page.
   window.addEventListener('pageshow', (e) => { if (e.persisted && !recorder.running) restore(); });
+
+  // Keep the bold label right when the sun changes the mode.
+  document.addEventListener('themechange', labelButtons);
 
   buildTape();
   buildDial();

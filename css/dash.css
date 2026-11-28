@@ -260,10 +260,10 @@ body.dash {
 .resettable.holding::before { transform: scaleX(1); transition: transform 1.2s linear; }
 .resettable dt::after { content: " \21BA"; font-size: 1.15em; }
 
-.modes { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
-.modes button { min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.modes { flex: none; display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.modes button { min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 0.9rem; font-weight: 400; cursor: pointer; touch-action: manipulation; }
 .modes button + button { border-left: 1px solid var(--line); }
-.modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.modes button[aria-pressed="true"] { font-weight: 900; }
 
 .btn.big { flex: none; width: 100%; min-height: clamp(48px, 16vh, 76px); padding-inline: 8px; font-size: 1.2rem; font-weight: 800; border-radius: 15px; }
 

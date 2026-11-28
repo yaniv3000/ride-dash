@@ -1,11 +1,11 @@
 // Day and night riding modes. Loaded in <head> so the right one is in place
-// before the page paints. "Auto" follows the real sun where you are, worked out
-// on the phone, so it works with no signal.
+// before the page paints. The mode changes by itself at sunset and sunrise,
+// worked out on the phone so it needs no signal. Tapping Day or Night overrides
+// it until the next sunset or sunrise.
 (function () {
-  var CHOICE_KEY = 'ride-dash.theme';
+  var OVERRIDE_KEY = 'ride-dash.override';
   var PLACE_KEY = 'ride-dash.place';
-  var CHOICES = ['day', 'auto', 'night'];
-  var DUSK_DEGREES = -2; // sun this far below the horizon: switch to night
+  var HORIZON = -0.833; // the sun's top edge is on the horizon
   var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   var COLOURS = { day: '#ffffff', night: '#000000' };
 
@@ -33,20 +33,19 @@
       Math.cos(lat * rad) * Math.cos(declination) * Math.cos(hourAngle)) / rad;
   }
 
-  // The next time the sun's top edge drops below the horizon, or null where it
-  // doesn't set within two days (far north or south).
-  function nextSunset(from, lat, lon) {
-    var HORIZON = -0.833;
+  // The next time the sun crosses the horizon, going down (sunset) or up
+  // (sunrise). Null where that doesn't happen within two days.
+  function nextCrossing(from, lat, lon, goingDown) {
     var STEP = 600000;
     var wasUp = sunAltitude(from, lat, lon) > HORIZON;
     for (var t = from + STEP; t <= from + 50 * 3600000; t += STEP) {
       var up = sunAltitude(t, lat, lon) > HORIZON;
-      if (wasUp && !up) {
+      if (up !== wasUp && up !== goingDown) {
         var low = t - STEP;
         var high = t;
         while (high - low > 5000) {
           var middle = (low + high) / 2;
-          if (sunAltitude(middle, lat, lon) > HORIZON) low = middle;
+          if ((sunAltitude(middle, lat, lon) > HORIZON) === wasUp) low = middle;
           else high = middle;
         }
         return high;
@@ -55,22 +54,27 @@
     }
     return null;
   }
-
   // Rough last position (to about 10 km), kept on this device only.
   var place = null;
   var saved = (store(PLACE_KEY) || '').split(',').map(Number);
   if (saved.length === 2 && isFinite(saved[0]) && isFinite(saved[1])) place = { lat: saved[0], lon: saved[1] };
 
-  var choice = store(CHOICE_KEY);
-  if (CHOICES.indexOf(choice) < 0) choice = 'auto';
+  var override = null; // { mode, until }
+  try { override = JSON.parse(store(OVERRIDE_KEY) || 'null'); } catch (e) { override = null; }
   var mode = null;
 
-  function resolve() {
-    if (choice !== 'auto') return choice;
-    if (place) return sunAltitude(Date.now(), place.lat, place.lon) < DUSK_DEGREES ? 'night' : 'day';
+  // What the sun says. Before any location is known, follow the phone's setting.
+  function automatic(now) {
+    if (place) return sunAltitude(now, place.lat, place.lon) > HORIZON ? 'day' : 'night';
     return darkQuery.matches ? 'night' : 'day';
   }
 
+  function resolve() {
+    var now = Date.now();
+    if (override && now < override.until) return override.mode;
+    override = null;
+    return automatic(now);
+  }
   function apply() {
     var next = resolve();
     if (next === mode) return;
@@ -82,23 +86,28 @@
   }
 
   function set(next) {
-    if (CHOICES.indexOf(next) < 0) return;
-    choice = next;
-    store(CHOICE_KEY, next);
+    if (next !== 'day' && next !== 'night') return;
+    var now = Date.now();
+    override = null;
+    if (next !== automatic(now)) {
+      var changes = place ? [nextCrossing(now, place.lat, place.lon, true), nextCrossing(now, place.lat, place.lon, false)]
+        .filter(function (t) { return t; }) : [];
+      override = { mode: next, until: changes.length ? Math.min.apply(null, changes) : now + 12 * 3600000 };
+    }
+    store(OVERRIDE_KEY, JSON.stringify(override));
     apply();
   }
 
   apply();
   if (darkQuery.addEventListener) darkQuery.addEventListener('change', apply);
-  setInterval(apply, 60000);
+  setInterval(apply, 15000);
   document.addEventListener('visibilitychange', apply);
 
   window.RideTheme = {
-    choice: function () { return choice; },
     mode: function () { return mode; },
-    label: function () { return { auto: 'Auto', day: 'Day', night: 'Night' }[choice]; },
+    label: function () { return mode === 'night' ? 'Night' : 'Day'; },
     set: set,
-    next: function () { set(CHOICES[(CHOICES.indexOf(choice) + 1) % CHOICES.length]); },
+    next: function () { set(mode === 'night' ? 'day' : 'night'); },
     updatePlace: function (lat, lon) {
       var rounded = { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10 };
       if (place && place.lat === rounded.lat && place.lon === rounded.lon) return;
@@ -110,7 +119,7 @@
     // Uses the position given, or else the last one this device knew.
     nextSunset: function (from, at) {
       var where = at || place;
-      return where ? nextSunset(from, where.lat, where.lon) : null;
+      return where ? nextCrossing(from, where.lat, where.lon, true) : null;
     },
     hasPlace: function () { return place !== null; }
   };

@@ -129,7 +129,7 @@ body.dash {
 }
 .w-main { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .w-icon { width: clamp(36px, 12vh, 58px); height: clamp(36px, 12vh, 58px); flex: none; }
-.w-temp { font-size: clamp(2.3rem, 13vh, 3.8rem); font-weight: 700; line-height: 1; white-space: nowrap; }
+.w-temp { font-size: clamp(1.55rem, 8.6vh, 2.7rem); font-weight: 700; line-height: 1; white-space: nowrap; }
 .w-cond { font-size: 0.86rem; font-weight: 700; line-height: 1.2; }
 .w-rows { display: flex; flex-direction: column; margin-top: 2px; }
 .w-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 1px 0; border-top: 1px solid var(--line); white-space: nowrap; }
@@ -315,7 +315,7 @@ body.dash {
   .modes { grid-area: modes; }
   #startBtn, #endBtn { grid-area: action; }
   .tools { grid-area: tools; }
-  .stat b { font-size: 1.7rem; }
+  .stat b, .w-temp { font-size: 1.7rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

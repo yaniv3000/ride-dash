@@ -267,7 +267,7 @@ body.dash {
 
 .btn.big { flex: none; width: 100%; min-height: clamp(48px, 16vh, 76px); padding-inline: 8px; font-size: 1.2rem; font-weight: 800; border-radius: 15px; }
 
-.hold { position: relative; overflow: hidden; border: 2.5px solid var(--bad); touch-action: none; -webkit-touch-callout: none; }
+.hold { position: relative; overflow: hidden; border: 1px solid var(--line); touch-action: none; -webkit-touch-callout: none; }
 .hold .fill { position: absolute; inset: 0; background: var(--bad); opacity: 0.38; transform: scaleX(0); transform-origin: left; }
 .hold.holding .fill { transform: scaleX(1); transition: transform 1.2s linear; }
 .hold .label { position: relative; }

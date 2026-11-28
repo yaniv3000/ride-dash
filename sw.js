@@ -1,6 +1,6 @@
 // Offline support, so the pages still open with no signal out on the road.
 // Map tiles aren't cached here; the map itself needs a connection.
-const CACHE = 'ride-dash-v10';
+const CACHE = 'ride-dash-v11';
 const SHELL = [
   './', 'index.html', 'map.html', 'manifest.webmanifest',
   'css/base.css', 'css/dash.css', 'css/map.css',

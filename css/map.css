@@ -141,13 +141,15 @@
 /* Phone held sideways: the map takes the full height, with the buttons in a
    narrow column on the right. Swipe on that column to scroll to the stats. */
 @media (orientation: landscape) and (max-height: 559px) {
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: auto; align-content: start; }
+  /* The button column has a set width. If it sized itself to its contents, a
+     wide row placed in it would squeeze the map (this happened on iPhone). */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) calc(96px + env(safe-area-inset-right, 0px)); grid-auto-rows: auto; align-content: start; }
   .app > *, .side > * { grid-column: 1 / -1; }
   .controls { display: contents; }
   .mapwrap { grid-column: 1; grid-row: 1; height: 100vh; height: 100dvh; min-height: 260px; }
   .controls > .nav-row {
     grid-column: 2; grid-row: 1; order: 0;
-    width: calc(96px + env(safe-area-inset-right, 0px));
+    width: 100%; min-width: 0;
     height: 100vh; height: 100dvh; min-height: 260px;
     flex-direction: column; justify-content: stretch; gap: 5px;
     padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 6px;
@@ -159,8 +161,9 @@
   .controls .nav-row .seg:last-child { flex: 2 1 0; }
   .controls .nav-row .seg button { flex: 1 1 0; min-height: 0; font-size: 0.78rem; }
   .controls .nav-row .seg button + button { border-left: 0; border-top: 1px solid var(--line); }
-  .controls > .live { order: 1; padding-top: 8px; }
-  .controls > .bar-actions { order: 2; padding: 10px 12px 0; }
+  .controls > .live { grid-column: 1 / -1; order: 1; padding-top: 8px; }
+  .controls > .bar-actions { grid-column: 1 / -1; order: 2; min-width: 0; padding: 10px 12px 0; }
+  .legend { bottom: 30px; }
   .readout { padding: 5px 10px 6px; min-width: 100px; }
   .readout .r-speed b { font-size: 2.1rem; }
   .readout .r-heading svg { width: 22px; height: 22px; }

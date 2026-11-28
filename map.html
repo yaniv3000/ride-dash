@@ -58,6 +58,16 @@
         <button type="button" class="btn small" id="finishBtn" hidden>End and save</button>
         <button type="button" class="btn small danger" id="deleteBtn">Delete</button>
       </div>
+      <div class="stops">
+        <h3 class="section-title">Stops</h3>
+        <dl class="tiles">
+          <div class="tile"><dt>Stops</dt><dd class="digits"><b id="stopCount">0</b></dd></div>
+          <div class="tile"><dt>Time stopped</dt><dd class="digits"><b id="stopTotal">0:00</b></dd></div>
+          <div class="tile"><dt>Longest</dt><dd class="digits"><b id="stopLongest">0:00</b></dd></div>
+        </dl>
+        <ol id="stopList"></ol>
+        <p class="stop-note" id="stopNote">Counts pauses of 1 minute or more, apart from the start and finish.</p>
+      </div>
       <div class="splits">
         <h3 class="section-title" id="splitsTitle">Mile splits</h3>
         <table>

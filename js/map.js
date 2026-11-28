@@ -235,6 +235,7 @@
   }
 
   function drawSplits() {
+    drawStops();
     const u = RD.units.get();
     const length = 1 / u.dist;
     $('splitsTitle').textContent = 'Mile splits';
@@ -260,6 +261,38 @@
       return row;
     }));
   }
+
+  function drawStops() {
+    const u = RD.units.get();
+    const stops = RD.track.stopsOf(current.points);
+    const total = stops.reduce((sum, s) => sum + s.ms, 0);
+    $('stopCount').textContent = String(stops.length);
+    $('stopTotal').textContent = RD.fmt.duration(total);
+    $('stopLongest').textContent = RD.fmt.duration(Math.max(0, ...stops.map((s) => s.ms)));
+    $('stopList').replaceChildren(...stops.map((s, n) => {
+      const button = node('button', { type: 'button', className: 'stop-row', title: 'Show this stop on the map' }, [
+        node('span', { className: 'stop-number', textContent: String(n + 1) }),
+        node('span', { className: 'stop-text' }, [
+          node('strong', { textContent: `${RD.fmt.duration(s.ms)} stopped` }),
+          node('span', { textContent: `${RD.fmt.clock(s.from)} to ${RD.fmt.clock(s.to)} · mile ${(s.dist * u.dist).toFixed(1)}` }),
+          node('span', { textContent: coordinates(s) })
+        ])
+      ]);
+      button.addEventListener('click', () => {
+        pause();
+        cursorT = s.from;
+        drawCursor();
+        if (!map) return;
+        map.setView([s.lat, s.lon], 16);
+        // On a phone the map is above the list, so bring it into view.
+        $('map').scrollIntoView({ block: 'nearest' });
+      });
+      return node('li', {}, [button]);
+    }));
+  }
+
+  const coordinates = (s) =>
+    `${Math.abs(s.lat).toFixed(5)}° ${s.lat < 0 ? 'S' : 'N'}, ${Math.abs(s.lon).toFixed(5)}° ${s.lon < 0 ? 'W' : 'E'}`;
 
   function speedBands() {
     const u = RD.units.get();
@@ -340,6 +373,8 @@
       marker(first, 'start', 'A', 'Start ' + RD.fmt.clock(first.t));
       if (finished) marker(last, 'end', 'B', 'Finish ' + RD.fmt.clock(last.t));
     }
+    RD.track.stopsOf(points).forEach((s, n) =>
+      marker(s, 'stop', String(n + 1), `Stop ${n + 1}: ${RD.fmt.duration(s.ms)}`));
     const fastest = fastestPoint();
     if (fastest) {
       const u = RD.units.get();

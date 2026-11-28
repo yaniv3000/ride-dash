@@ -139,5 +139,40 @@ RD.track = (() => {
     return commit(ride, fix, justStopped ? fix.lat : last.lat, justStopped ? fix.lon : last.lon, 0);
   }
 
-  return { LIMITS, readPosition, createMotion, newRide, addFix };
+  const STOP = { minMs: 60000, radius: 50 };
+
+  // Places where the bike stayed within a small area for a minute or more,
+  // not counting waiting at the very start or end of the ride.
+  function stopsOf(points) {
+    const stops = [];
+    // Start looking only once the ride has left where it began.
+    let i = points.findIndex((p) => RD.geo.distance(points[0], p) > STOP.radius);
+    if (i < 0) return stops;
+    while (i < points.length - 1) {
+      const a = points[i];
+      // A stop begins where the bike is still, or where the readings go quiet.
+      if (!(a.v < LIMITS.movingSpeed || points[i + 1].t - a.t >= STOP.minMs)) { i++; continue; }
+      let j = i;
+      while (j + 1 < points.length && RD.geo.distance(a, points[j + 1]) <= STOP.radius) j++;
+      let leftAt = points[j].t;
+      const next = points[j + 1];
+      // An iPhone can send nothing while parked. If the next reading is the ride
+      // leaving, the wait before it was part of the stop. Across a GPS gap we
+      // can't know when that was, so nothing is added.
+      if (next && next.seg === points[j].seg && next.t - leftAt > LIMITS.gapSeconds * 1000) {
+        const rideMs = RD.geo.distance(points[j], next) / Math.max(next.v || 0, 5) * 1000;
+        leftAt = Math.max(leftAt, next.t - rideMs);
+      }
+      const atAnEnd = j === points.length - 1;
+      if (!atAnEnd && leftAt - a.t >= STOP.minMs) {
+        stops.push({ lat: a.lat, lon: a.lon, from: a.t, to: leftAt, ms: leftAt - a.t, dist: a.dist });
+        i = j + 1;
+      } else {
+        i++;
+      }
+    }
+    return stops;
+  }
+
+  return { LIMITS, readPosition, createMotion, newRide, addFix, stopsOf };
 })();

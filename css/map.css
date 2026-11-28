@@ -134,6 +134,7 @@
 .pin-start { background: #087a0c; }
 .pin-end { background: #0b0b0b; }
 .pin-top { background: #1c5cab; font-size: 13px; }
+.pin-stop { background: #6a3d00; border-radius: 6px; }
 .rider { width: 34px; height: 34px; }
 .rider svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }
 .rider path, .rider circle { fill: #2a78d6; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
@@ -176,6 +177,15 @@ button.tile:hover { border-color: var(--accent); }
 .tile small { margin-left: 3px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .ride-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
 .ride-actions .btn { flex: 1 1 auto; }
+.stops { margin-bottom: 18px; }
+.stops ol { list-style: none; margin: 0; padding: 0; }
+.stop-row { display: flex; gap: 10px; align-items: flex-start; width: 100%; min-height: 44px; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; }
+.stop-row:hover { background: var(--surface); }
+.stop-number { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: #6a3d00; color: #fff; font-size: 0.75rem; font-weight: 800; }
+.stop-text { display: flex; flex-direction: column; min-width: 0; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stop-text strong { font-size: 0.92rem; color: var(--ink); }
+.stop-note { margin: 8px 0 0; font-size: 0.76rem; color: var(--muted); }
+
 .splits table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.86rem; }
 .splits th { text-align: right; font-size: 0.72rem; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .splits td { text-align: right; padding: 6px; border-bottom: 1px solid var(--line); }

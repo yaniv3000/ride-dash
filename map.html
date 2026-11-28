@@ -59,6 +59,19 @@
         <button type="button" class="btn small" id="finishBtn" hidden>End and save</button>
         <button type="button" class="btn small danger" id="deleteBtn">Delete</button>
       </div>
+      <div class="fuel">
+        <h3 class="section-title">Fuel estimate &middot; 2023 Meteor 350</h3>
+        <dl class="tiles">
+          <div class="tile"><dt>Gas used</dt><dd class="digits"><b id="fuelGallons">--</b><small>gal</small></dd></div>
+          <div class="tile"><dt>Gas cost</dt><dd class="digits"><b id="fuelCost">--</b></dd></div>
+          <div class="tile"><dt>Per mile</dt><dd class="digits"><b id="fuelPerMile">--</b></dd></div>
+        </dl>
+        <div class="fuel-inputs">
+          <label>Miles per gallon<input type="number" id="fuelMpg" inputmode="decimal" min="20" max="150" step="0.1"></label>
+          <label>Gas price, $ per gallon<input type="number" id="fuelPrice" inputmode="decimal" min="0.5" max="15" step="0.01"></label>
+        </div>
+        <p class="stop-note">An estimate from recorded miles; it leaves out idling and any miles lost in GPS gaps. The starting figures are 60 mpg (US magazine reviews of other model years) and $3.53 (AAA national average, November 28, 2026). Change them to match your bike and pump.</p>
+      </div>
       <div class="stops">
         <h3 class="section-title">Stops</h3>
         <dl class="tiles">

@@ -298,7 +298,49 @@
   const coordinates = (s) =>
     `${Math.abs(s.lat).toFixed(5)}° ${s.lat < 0 ? 'S' : 'N'}, ${Math.abs(s.lon).toFixed(5)}° ${s.lon < 0 ? 'W' : 'E'}`;
 
+  // Starting figures; whatever you type instead is remembered on this device.
+  const FUEL = {
+    mpg: { id: 'fuelMpg', key: 'fuel-mpg', start: 60, min: 20, max: 150 },
+    price: { id: 'fuelPrice', key: 'fuel-price', start: 3.53, min: 0.5, max: 15 }
+  };
+  const fuelValue = (f) => {
+    const n = Number(RD.prefs.get(f.key, ''));
+    return n >= f.min && n <= f.max ? n : f.start;
+  };
+
+  function drawFuel() {
+    if (!current) return;
+    const mpg = fuelValue(FUEL.mpg);
+    const price = fuelValue(FUEL.price);
+    const miles = current.ride.distance * RD.units.get().dist;
+    const gallons = miles / mpg;
+    $('fuelGallons').textContent = gallons.toFixed(2);
+    $('fuelCost').textContent = '$' + (gallons * price).toFixed(2);
+    $('fuelPerMile').textContent = (price / mpg * 100).toFixed(1) + '\u00A2';
+    for (const f of Object.values(FUEL)) {
+      // Don't rewrite a box while it's being typed in.
+      if (document.activeElement !== $(f.id)) {
+        $(f.id).value = f === FUEL.price ? fuelValue(f).toFixed(2) : String(fuelValue(f));
+      }
+    }
+  }
+
+  function wireFuel() {
+    for (const f of Object.values(FUEL)) {
+      $(f.id).addEventListener('input', () => {
+        const n = Number($(f.id).value);
+        if (n >= f.min && n <= f.max) { RD.prefs.set(f.key, String(n)); drawFuel(); }
+      });
+      // Finishing with a blank or impossible number puts back the last good one,
+      // even if the box still has the cursor.
+      const restore = () => { $(f.id).value = f === FUEL.price ? fuelValue(f).toFixed(2) : String(fuelValue(f)); };
+      $(f.id).addEventListener('change', restore);
+      $(f.id).addEventListener('blur', restore);
+    }
+  }
+
   function drawMore() {
+    drawFuel();
     const u = RD.units.get();
     const { ride, points } = current;
     const first = points[0];
@@ -999,6 +1041,7 @@
     wire();
     arrangeButtons();
     wireSync();
+    wireFuel();
     setupMap();
     await loadRides();
 

@@ -106,6 +106,22 @@
   .leaflet-control-zoom { display: none; } /* pinch to zoom instead */
 }
 
+/* Phone: the map comes first and fills the screen, leaving just enough room to
+   show the first row of buttons underneath. */
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .bar { display: none; }
+  .mapwrap { order: 0; height: calc(100vh - 66px); height: calc(100svh - 66px - env(safe-area-inset-bottom, 0px)); min-height: 260px; }
+  .mapwrap .readout { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); }
+  .legend { left: max(10px, env(safe-area-inset-left)); }
+  .controls { order: 1; }
+  .rides { order: 4; padding-top: 12px; }
+  .dock { order: 3; }
+  .summary { order: 5; }
+}
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nav-row .btn { min-height: 44px; }
+.nav-row .live { margin: 0; }
+
 /* Markers */
 .pin { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; color: #fff; font: 800 11px/1 system-ui, sans-serif; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55); }
 .pin-start { background: #087a0c; }

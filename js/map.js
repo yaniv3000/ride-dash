@@ -815,15 +815,23 @@
     const wide = window.matchMedia('(min-width: 900px) and (min-height: 560px)');
     const tools = document.querySelector('.map-tools');
     const actions = document.querySelector('.bar-actions');
+    const bar = document.querySelector('.bar');
+    const back = $('backLink');
+    const live = $('live');
+    const nav = node('div', { className: 'nav-row' });
     const place = () => {
       if (wide.matches) {
-        document.querySelector('.bar').append(actions);
+        bar.prepend(back);
+        bar.querySelector('h1').after(live);
+        bar.append(actions);
         document.querySelector('.mapwrap').append(tools);
+        nav.remove();
       } else {
-        $('controls').append(tools, actions);
+        // The title bar is hidden, so the way back leads the buttons.
+        nav.append(back, live);
+        $('controls').append(nav, tools, actions);
       }
-    };
-    wide.addEventListener('change', place);
+    };    wide.addEventListener('change', place);
     place();
   }
 

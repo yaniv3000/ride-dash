@@ -154,11 +154,52 @@
     $('coords').classList.toggle('old', !recorder.running || !fix || isStale());
   }
 
+  function totalTime() {
+    return !ride || !ride.count ? 0 : (recording ? Date.now() : ride.lastT) - ride.startedAt;
+  }
+
+  // Where Distance and Time were last reset. Only the readout changes, never the
+  // saved ride. Kept with the ride's id so it survives a reload.
+  function tripResets() {
+    try {
+      const saved = JSON.parse(RD.prefs.get('trip', 'null'));
+      if (saved && ride && saved.id === ride.id) return saved;
+    } catch (e) { /* ignore a damaged value */ }
+    return { id: ride ? ride.id : null, distance: 0, time: 0 };
+  }
+
+  function resetReading(which) {
+    if (!ride) return;
+    const since = tripResets();
+    since[which] = which === 'distance' ? ride.distance : totalTime();
+    RD.prefs.set('trip', JSON.stringify(since));
+    drawTrip();
+  }
+
+  function holdToReset(tile) {
+    let timer = null;
+    const cancel = () => { clearTimeout(timer); timer = null; tile.classList.remove('holding'); };
+    const start = () => {
+      if (timer) return;
+      tile.classList.add('holding');
+      timer = setTimeout(() => { cancel(); resetReading(tile.dataset.reset); }, 1200);
+    };
+    tile.addEventListener('pointerdown', start);
+    ['pointerup', 'pointercancel', 'pointerleave', 'blur', 'keyup'].forEach((type) => tile.addEventListener(type, cancel));
+    tile.addEventListener('contextmenu', (e) => e.preventDefault());
+    tile.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(); }
+    });
+  }
+
   function drawTrip() {
     const u = RD.units.get();
-    const distance = ride ? ride.distance : 0;
-    const elapsed = !ride || !ride.count ? 0 : (recording ? Date.now() : ride.lastT) - ride.startedAt;
-    const average = ride && ride.movingMs > 5000 ? distance / (ride.movingMs / 1000) : 0;
+    const total = ride ? ride.distance : 0;
+    const since = tripResets();
+    const distance = Math.max(0, total - since.distance);
+    const elapsed = Math.max(0, totalTime() - since.time);
+    // Average and top speed always cover the whole ride.
+    const average = ride && ride.movingMs > 5000 ? total / (ride.movingMs / 1000) : 0;
     $('tDist').textContent = RD.fmt.distance(distance, u);
     $('tDistU').textContent = u.distLabel;
     $('tTime').textContent = RD.fmt.duration(elapsed);
@@ -436,6 +477,7 @@
   });
   endBtn.addEventListener('keyup', cancelHold);
 
+  document.querySelectorAll('[data-reset]').forEach(holdToReset);
   $('startBtn').addEventListener('click', startRide);
   $('summaryClose').addEventListener('click', () => $('summary').close());
   // A dialog jumps to its first button when it opens; start at the top instead.

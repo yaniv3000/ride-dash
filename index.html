@@ -92,8 +92,8 @@
 
   <section class="col col-right" aria-label="Trip">
     <dl class="trip">
-      <div class="stat"><dt>Distance</dt><dd class="digits"><b id="tDist">0.0</b><small id="tDistU">mi</small></dd></div>
-      <div class="stat"><dt>Time</dt><dd class="digits"><b id="tTime">0:00</b></dd></div>
+      <div class="stat resettable" data-reset="distance" role="button" tabindex="0" title="Press and hold to reset"><dt>Distance</dt><dd class="digits"><b id="tDist">0.0</b><small id="tDistU">mi</small></dd></div>
+      <div class="stat resettable" data-reset="time" role="button" tabindex="0" title="Press and hold to reset"><dt>Time</dt><dd class="digits"><b id="tTime">0:00</b></dd></div>
       <div class="stat"><dt>Avg</dt><dd class="digits"><b id="tAvg">0</b><small id="tAvgU">mph</small></dd></div>
       <div class="stat"><dt>Top</dt><dd class="digits"><b id="tMax">0</b><small id="tMaxU">mph</small></dd></div>
     </dl>
@@ -117,6 +117,7 @@
     <li><b>Protect the phone.</b> Apple warns that motorcycle engine vibration can damage iPhone cameras, so use a mount with a vibration damper. Keep it charging, and watch for overheating in direct sun.</li>
     <li><b>Set up before you move.</b> Start the ride while parked and leave the screen alone on the road.</li>
   </ol>
+  <p><b>Trip reset.</b> Press and hold Distance or Time to set that reading back to 0. Your saved ride and its map aren&rsquo;t changed.</p>
   <p><b>Day and Night.</b> Day is black on white for sunlight. Night is dim amber on black to go easy on your eyes. Auto changes over at dusk and dawn where you are. Turn the phone&rsquo;s brightness down too at night.</p>
   <p><b>Your data.</b> Rides are saved only on this device. For weather, your position rounded to about 1&nbsp;km is sent to <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, which supplies the forecast. To see a ride on your laptop, open Map on the phone, tap Send to laptop, and drop the file onto the map page there.</p>
   <form method="dialog" class="dialog-actions"><button class="btn primary">Got it</button></form>

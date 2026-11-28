@@ -254,6 +254,12 @@ body.dash {
 .stat b { font-size: clamp(1.55rem, 8.6vh, 2.7rem); font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat small { font-size: 0.76rem; color: var(--muted); font-weight: 700; margin-left: 2px; }
 
+/* Press and hold Distance or Time to reset it. */
+.trip .resettable { position: relative; overflow: hidden; cursor: pointer; touch-action: none; -webkit-touch-callout: none; }
+.resettable::before { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0.28; transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.resettable.holding::before { transform: scaleX(1); transition: transform 1.2s linear; }
+.resettable dt::after { content: " \21BA"; font-size: 1.15em; }
+
 .modes { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
 .modes button { min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 .modes button + button { border-left: 1px solid var(--line); }

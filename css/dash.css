@@ -260,8 +260,8 @@ body.dash {
 .resettable.holding::before { transform: scaleX(1); transition: transform 1.2s linear; }
 .resettable dt::after { content: " \21BA"; font-size: 1.15em; }
 
-.modes { flex: none; display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
-.modes button { min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 0.9rem; font-weight: 400; cursor: pointer; touch-action: manipulation; }
+.modes { flex: none; display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.modes button { flex: 1 1 0; min-width: 0; text-align: center; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 0.9rem; font-weight: 400; cursor: pointer; touch-action: manipulation; }
 .modes button + button { border-left: 1px solid var(--line); }
 .modes button[aria-pressed="true"] { font-weight: 900; }
 

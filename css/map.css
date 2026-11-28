@@ -122,6 +122,13 @@
 .nav-row .btn { min-height: 44px; }
 .nav-row .live { margin: 0; }
 
+.credit { align-self: center; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.controls .bar-actions { flex-wrap: wrap; }
+.controls .credit { flex: 1 1 100%; text-align: center; padding: 6px 0; }
+#help { width: min(600px, calc(100vw - 32px)); }
+#help a { color: var(--accent); }
+#help p b { color: var(--ink); }
+
 /* Markers */
 .pin { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; color: #fff; font: 800 11px/1 system-ui, sans-serif; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55); }
 .pin-start { background: #087a0c; }

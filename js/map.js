@@ -800,6 +800,8 @@
       $('themeBtn').textContent = 'Light: ' + RideTheme.label();
     }
     $('themeBtn').addEventListener('click', () => { RideTheme.next(); labelButtons(); });
+    // A dialog jumps to its first button when it opens; start at the top instead.
+    $('helpBtn').addEventListener('click', () => { $('help').showModal(); $('help').scrollTop = 0; });
     document.addEventListener('themechange', () => { labelButtons(); setBasemap(chosenBasemap()); });
     labelButtons();
 

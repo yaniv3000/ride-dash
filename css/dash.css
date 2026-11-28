@@ -158,7 +158,7 @@ body.dash {
 .sunset.soon { border: 2px solid var(--accent); }
 .sunset.soon .s-body span { color: var(--accent); }
 
-.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
 .tools .btn { min-height: 40px; padding: 4px 2px; font-size: 0.8rem; }
 
 /* ---------- Middle: compass strip and speed ---------- */
@@ -275,15 +275,12 @@ body.dash {
 /* ---------- Dialogs ---------- */
 
 .dash dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); }
-.dash dialog a { color: var(--accent); }
-.dash dialog p b { color: var(--ink); }
 .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
 .summary-grid .stat { padding: 6px 12px 8px; }
 .summary-grid b { font-size: 2rem; }
 
 /* Short screens, such as Safari with its toolbar showing, or smaller iPhones. */
 @media (orientation: landscape) and (max-height: 365px) {
-  .w-note { display: none; }
   .weather { gap: 1px; padding-block: 4px; }
   .w-row { padding: 0; }
   .w-cond { font-size: 0.78rem; }

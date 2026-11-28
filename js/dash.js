@@ -256,7 +256,7 @@
       $('wTemp').textContent = '--°';
       $('wCond').textContent = busy ? 'Getting weather…' : failed ? 'No weather. Tap to retry.' : 'Tap for local weather';
       $('wWarn').hidden = true;
-      $('wNote').textContent = 'Open-Meteo.com';
+      $('wNote').textContent = '';
       return;
     }
     const sky = RD.weather.describe(w.code, w.isDay);
@@ -279,7 +279,7 @@
     $('wWarn').hidden = !warning;
     const minutes = Math.round((now - w.fetchedAt) / 60000);
     const age = minutes < 2 ? 'now' : minutes < 90 ? minutes + ' min ago' : Math.round(minutes / 60) + ' hr ago';
-    $('wNote').textContent = `${busy ? 'Updating' : failed ? 'Offline, from ' + age : 'Updated ' + age} · Open-Meteo.com`;
+    $('wNote').textContent = `${busy ? 'Updating' : failed ? 'Offline, from ' + age : 'Updated ' + age}`;
   }
 
   // Worked out on the phone, so it shows even when the weather can't be fetched.
@@ -317,7 +317,7 @@
       (p) => usePlace(p.coords.latitude, p.coords.longitude, asked),
       (err) => {
         if (!asked) return;
-        flash(err.code === 1 ? 'Weather needs location access. Tap Setup for how to allow it.' : 'Couldn’t get a location for the weather yet.', 8000);
+        flash(err.code === 1 ? 'Weather needs location access. Allow it in Settings under Privacy & Security, then Location Services.' : 'Couldn’t get a location for the weather yet.', 8000);
       },
       { enableHighAccuracy: false, maximumAge: 600000, timeout: 15000 }
     );
@@ -370,7 +370,7 @@
       if (error.code === 1) {
         setRecording(false);
         fix = null;
-        gpsProblem = 'Location is blocked for this page. Tap Setup for how to allow it, then tap Start ride again.';
+        gpsProblem = 'Location is blocked. In Settings, open Privacy & Security, then Location Services, allow Safari Websites, and tap Start ride again.';
         dismissed.delete(gpsProblem);
       } else if (error.code === 2) {
         gpsProblem = 'No location yet. Check that Location Services is on and the phone can see the sky.';
@@ -480,8 +480,6 @@
   document.querySelectorAll('[data-reset]').forEach(holdToReset);
   $('startBtn').addEventListener('click', startRide);
   $('summaryClose').addEventListener('click', () => $('summary').close());
-  // A dialog jumps to its first button when it opens; start at the top instead.
-  $('helpBtn').addEventListener('click', () => { $('help').showModal(); $('help').scrollTop = 0; });
   $('banner').addEventListener('click', () => { dismissed.add($('banner').textContent); drawBanner(); });
   $('weather').addEventListener('click', () => {
     if (place && recorder.running) weather.update(place.lat, place.lon, true);

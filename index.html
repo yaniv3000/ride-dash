@@ -41,7 +41,7 @@
         <span class="w-row"><span>Rain, 2 hr</span><b id="wRain"></b></span>
       </span>
       <span class="w-warn" id="wWarn" hidden></span>
-      <span class="w-note" id="wNote">Open-Meteo.com</span>
+      <span class="w-note" id="wNote"></span>
     </button>
     <div class="sunset" id="sunset">
       <p class="s-head">
@@ -52,7 +52,6 @@
     </div>
     <div class="tools">
       <a class="btn small" href="map.html">Map</a>
-      <button type="button" class="btn small" id="helpBtn">Setup</button>
     </div>
   </section>
 
@@ -105,22 +104,6 @@
     <button type="button" class="btn big hold" id="endBtn" hidden><span class="fill"></span><span class="label">Hold to end</span></button>
   </section>
 </main>
-
-<dialog id="help" aria-labelledby="helpTitle">
-  <h2 id="helpTitle">Set up your iPhone</h2>
-  <ol>
-    <li><b>Add it to your Home Screen.</b> In Safari tap Share, then Add to Home Screen. It opens full screen, which gives the dashboard the most room. Always use that icon: it keeps its own saved rides, separate from Safari.</li>
-    <li><b>Turn it sideways.</b> A web page can&rsquo;t make an iPhone rotate. Open Control Center, switch off Portrait Orientation Lock, then turn the phone.</li>
-    <li><b>Allow location.</b> Tap Allow when asked. If nothing happens, open Settings &rarr; Privacy &amp; Security &rarr; Location Services, check it&rsquo;s on, allow it for Safari Websites, and turn on <b>Precise Location</b>.</li>
-    <li><b>Keep this on screen.</b> iPhone stops a web page&rsquo;s GPS when you lock the phone or switch apps. While a ride is recording, the page asks the screen to stay awake.</li>
-    <li><b>Protect the phone.</b> Apple warns that motorcycle engine vibration can damage iPhone cameras, so use a mount with a vibration damper. Keep it charging, and watch for overheating in direct sun.</li>
-    <li><b>Set up before you move.</b> Start the ride while parked and leave the screen alone on the road.</li>
-  </ol>
-  <p><b>Trip reset.</b> Press and hold Distance or Time to set that reading back to 0. Your saved ride and its map aren&rsquo;t changed.</p>
-  <p><b>Day and Night.</b> Day is black on white for sunlight. Night is dim amber on black to go easy on your eyes. The display changes by itself at sunset and sunrise where you are. If you tap Day or Night, that choice lasts until the next sunset or sunrise. Turn the phone&rsquo;s brightness down too at night.</p>
-  <p><b>Your data.</b> Rides are saved only on this device. For weather, your position rounded to about 1&nbsp;km is sent to <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, which supplies the forecast. To see a ride on your laptop, open Map on the phone, tap Send to laptop, and drop the file onto the map page there.</p>
-  <form method="dialog" class="dialog-actions"><button class="btn primary">Got it</button></form>
-</dialog>
 
 <dialog id="summary" aria-labelledby="summaryTitle">
   <h2 id="summaryTitle">Ride saved</h2>

@@ -195,10 +195,13 @@
       const state = ride.status === 'recording'
         ? (recorder.ride && recorder.ride.id === ride.id ? 'Recording · ' : 'Not ended · ')
         : '';
+      const syncNote = !RD.sync.connected() || ride.status !== 'done' || ride.id === 'sample' ? ''
+        : RD.sync.isSynced(ride.startedAt) ? 'Synced · ' : 'Waiting to sync · ';
       const button = node('button', { type: 'button', className: 'ride-card' }, [
         node('strong', { textContent: RD.fmt.rideName(ride) }),
         node('span', {}, [
           node('em', { textContent: state }),
+          document.createTextNode(syncNote),
           document.createTextNode(`${RD.fmt.distance(ride.distance, u)} ${u.distLabel} · ${RD.fmt.duration((ride.lastT || ride.startedAt) - ride.startedAt)} · top ${RD.fmt.speed(ride.maxSpeed, u)} ${u.speedLabel}`)
         ])
       ]);
@@ -824,10 +827,12 @@
     $('deleteBtn').addEventListener('click', () => {
       const id = current.ride.id;
       const dialog = $('deleteDialog');
-      $('deleteText').textContent = `“${RD.fmt.rideName(current.ride)}” will be removed from this device. This can’t be undone.`;
+      $('deleteText').textContent = `“${RD.fmt.rideName(current.ride)}” will be removed from this device. This can’t be undone. Synced copies and other devices keep it.`;
       dialog.returnValue = '';
       dialog.onclose = async () => {
         if (dialog.returnValue !== 'delete') return;
+        const gone = rides.find((r) => r.id === id);
+        if (gone) RD.sync.forget(gone.startedAt);
         await RD.store.deleteRide(id);
         await loadRides();
         await select(rides.length ? rides[0].id : null);
@@ -839,6 +844,7 @@
     $('finishBtn').addEventListener('click', async () => {
       const id = current.ride.id;
       await RD.store.finishRide(id);
+      RD.sync.run();
       await loadRides();
       await select(rides.some((r) => r.id === id) ? id : rides.length ? rides[0].id : null);
     });
@@ -928,9 +934,66 @@
     place();
   }
 
+  function wireSync() {
+    const dialog = $('syncDialog');
+    let formError = '';
+    const draw = () => {
+      const on = RD.sync.connected();
+      const state = RD.sync.status();
+      $('syncForm').hidden = on;
+      $('syncOn').hidden = !on;
+      $('syncWhere').textContent = RD.sync.repo();
+      $('syncStatus').textContent = formError || state.message;
+      $('syncStatus').classList.toggle('bad', Boolean(formError) || state.error);
+      $('syncBtn').textContent = on && state.error ? 'Sync !' : 'Sync';
+    };
+    $('syncBtn').addEventListener('click', () => {
+      formError = '';
+      draw();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    });
+    dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    // Don't leave a typed key sitting in the box.
+    dialog.addEventListener('close', () => { $('syncToken').value = ''; });
+    $('syncForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('syncConnect').disabled = true;
+      formError = '';
+      $('syncStatus').textContent = 'Checking…';
+      try {
+        await RD.sync.connect($('syncRepo').value, $('syncToken').value);
+        $('syncToken').value = '';
+      } catch (err) {
+        formError = err.message;
+      }
+      $('syncConnect').disabled = false;
+      draw();
+    });
+    $('syncNow').addEventListener('click', () => RD.sync.run());
+    $('syncOff').addEventListener('click', () => { RD.sync.disconnect(); draw(); drawList(); });
+    document.addEventListener('ridesync', async (e) => {
+      draw();
+      if (e.detail.added) {
+        await loadRides();
+        if (!current && rides.length) await select(rides[0].id);
+        else drawList();
+        toast(`Synced ${e.detail.added} new ride${e.detail.added > 1 ? 's' : ''}.`);
+      } else {
+        drawList();
+      }
+    });
+    // Suggest the storage that goes with this website's owner.
+    const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
+    $('syncRepo').value = owner ? owner + '/ride-data' : '';
+    draw();
+  }
+
   async function start() {
     wire();
-    arrangeButtons();    setupMap();
+    arrangeButtons();
+    wireSync();
+    setupMap();
     await loadRides();
 
     // A ride still recording carries on here, so switching pages loses nothing.

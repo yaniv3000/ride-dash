@@ -439,6 +439,7 @@
     fix = null;
     ride = finished;
     drawAll();
+    if (finished) RD.sync.run();
     if (finished) showSummary(finished);
     else flash('Nothing was saved: the ride had no GPS path yet.', 6000);
   }
@@ -517,6 +518,7 @@
       dialog.close();
       const finished = await RD.store.finishRide(open.id);
       if (finished) showSummary(finished);
+      RD.sync.run();
     };
     dialog.showModal();
   }

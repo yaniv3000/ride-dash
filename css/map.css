@@ -169,6 +169,17 @@
   .legend-step { width: 28px; }
 }
 
+#syncDialog { width: min(560px, calc(100vw - 24px)); }
+#syncDialog a { color: var(--accent); }
+#syncDialog p b { color: var(--ink); }
+#syncDialog label { display: block; margin: 8px 0 4px; font-size: 0.84rem; font-weight: 700; }
+#syncDialog input[type="password"] { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-family: inherit; font-size: 16px; }
+.sync-status { font-weight: 700; }
+.sync-status:empty { display: none; }
+#syncDialog .sync-status.bad { color: var(--bad); }
+.sync-note { font-size: 0.8rem; }
+.controls .bar-actions .btn { flex: 1 1 28%; }
+
 /* Markers */
 .pin { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; color: #fff; font: 800 11px/1 system-ui, sans-serif; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55); }
 .pin-start { background: #087a0c; }

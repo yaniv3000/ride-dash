@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://unpkg.com https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Ride Map</title>
 <meta name="description" content="Review your motorcycle rides on a map, with speed and elevation.">
 <meta name="theme-color" content="#07090b">
@@ -30,6 +30,7 @@
       <button type="button" class="btn small" id="backupBtn" disabled>Back up all</button>
       <button type="button" class="btn small" id="themeBtn">Light: Day</button>
       <button type="button" class="btn small" id="helpBtn">Setup</button>
+      <button type="button" class="btn small" id="syncBtn">Sync</button>
       <a class="credit" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>    </div>
     <input type="file" id="fileInput" multiple hidden>
   </header>
@@ -159,8 +160,43 @@
   </ol>
   <p><b>Trip reset.</b> Press and hold Distance or Time to set that reading back to 0. Your saved ride and its map aren&rsquo;t changed.</p>
   <p><b>Day and Night.</b> Day is black on white for sunlight. Night is dim amber on black to go easy on your eyes. The display changes by itself at sunset and sunrise where you are. If you tap Day or Night, that choice lasts until the next sunset or sunrise. Turn the phone&rsquo;s brightness down too at night.</p>
-  <p><b>Your data.</b> Rides are saved only on this device. For weather, your position rounded to about 1&nbsp;km is sent to <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, which supplies the forecast. To see a ride on your laptop, tap Send to laptop on this page on your phone, and drop the file onto this page on your laptop.</p>
+  <p><b>Your data.</b> Rides are saved on this device. If you set up Sync, finished rides are also copied to your private GitHub storage. For weather, your position rounded to about 1&nbsp;km is sent to <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, which supplies the forecast. To see a ride on your laptop, tap Send to laptop on this page on your phone, and drop the file onto this page on your laptop.</p>
   <form method="dialog" class="dialog-actions"><button class="btn primary">Got it</button></form>
+</dialog>
+
+<dialog id="syncDialog" aria-labelledby="syncTitle">
+  <h2 id="syncTitle">Sync between devices</h2>
+  <p>Finished rides are copied through a <b>private</b> GitHub repository. Connect your phone and your laptop to the same one.</p>
+  <p class="sync-status" id="syncStatus" role="status"></p>
+
+  <form id="syncForm">
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub&rsquo;s new access key page</a> (a fine-grained token).</li>
+      <li>Name it <b>Ride Dash</b> and choose when it expires.</li>
+      <li>Under Repository access, pick <b>Only select repositories</b>, then your ride storage.</li>
+      <li>Under Permissions, add <b>Contents</b> and set it to <b>Read and write</b>. Add nothing else.</li>
+      <li>Generate it, copy it and paste it below.</li>
+    </ol>
+    <label for="syncRepo">Ride storage (owner/name)</label>
+    <input type="text" id="syncRepo" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label for="syncToken">Access key</label>
+    <input type="password" id="syncToken" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p class="sync-note">The key is saved in this browser. Other pages published from your same github.io address could read it. If you lose a device, delete the key on GitHub.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>Close</button>
+      <button type="submit" class="btn primary" id="syncConnect">Connect</button>
+    </div>
+  </form>
+
+  <div id="syncOn" hidden>
+    <p>Connected to <b id="syncWhere"></b>.</p>
+    <p class="sync-note">Deleting or renaming a ride here doesn&rsquo;t change stored copies or your other devices.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn danger" id="syncOff">Disconnect</button>
+      <button type="button" class="btn" data-close>Close</button>
+      <button type="button" class="btn primary" id="syncNow">Sync now</button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="renameDialog" aria-labelledby="renameTitle">
@@ -191,6 +227,7 @@
 <script src="js/track.js"></script>
 <script src="js/recorder.js"></script>
 <script src="js/gpx.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/chart.js"></script>
 <script src="js/sample.js"></script>
 <script src="js/map.js"></script>

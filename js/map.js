@@ -30,6 +30,7 @@
   let stickToLatest = false;
   let toastTimer = null;
   let selectCount = 0;
+  let needsFit = false; // the map couldn't be framed while it was off screen
 
   const speedChart = RD.createChart($('speedChart'), {
     colorVar: '--chart-speed', fromZero: true, onScrub: scrubTo,
@@ -246,6 +247,7 @@
       const show = () => {
         pause();
         cursorT = s.from.t;
+        showMap();
         drawCursor();
         if (!map) return;
         const part = current.points.filter((p) => p.t >= s.from.t && p.t <= s.to.t);
@@ -281,11 +283,9 @@
       button.addEventListener('click', () => {
         pause();
         cursorT = s.from;
+        showMap();
         drawCursor();
-        if (!map) return;
-        map.setView([s.lat, s.lon], 16);
-        // On a phone the map is above the list, so bring it into view.
-        $('map').scrollIntoView({ block: 'nearest' });
+        if (map) map.setView([s.lat, s.lon], 16);
       });
       return node('li', {}, [button]);
     }));
@@ -404,6 +404,8 @@
 
   function fitRide() {
     if (!map || !current) return;
+    if (inStats()) { needsFit = true; return; }
+    needsFit = false;
     map.invalidateSize({ pan: false });
     const wide = $('map').clientWidth > 700;
     map.fitBounds(current.points.map((p) => [p.lat, p.lon]), {
@@ -476,7 +478,7 @@
   }
 
   function keepRiderInView() {
-    if (!map || !follow || !rider) return;
+    if (!map || !follow || !rider || inStats()) return;
     const size = map.getSize();
     const at = map.latLngToContainerPoint(rider.getLatLng());
     // Move only when the marker is about to leave, so a whole-ride view stays put.
@@ -489,6 +491,7 @@
   function showPanels(has) {
     $('summary').hidden = !has;
     $('dock').hidden = !has;
+    $('statsBody').hidden = !has;
     $('readout').hidden = !has;
     $('empty').hidden = has;
     if (!has) $('legend').hidden = true;
@@ -531,9 +534,9 @@
       // A ride being recorded opens at the newest point, others at the start.
       const live = recorder.ride && recorder.ride.id === current.ride.id;
       cursorT = current.points[live ? current.points.length - 1 : 0].t;
-      history.replaceState(null, '', '?ride=' + encodeURIComponent(current.ride.id));
+      history.replaceState(null, '', '?ride=' + encodeURIComponent(current.ride.id) + location.hash);
     } else {
-      history.replaceState(null, '', location.pathname);
+      history.replaceState(null, '', location.pathname + location.hash);
     }
     drawAll(true);
     if (!current && rides.some((r) => r.id === id)) toast('This ride is waiting for its first GPS point.');
@@ -793,6 +796,7 @@
       if (!fastest) return;
       pause();
       cursorT = fastest.t;
+      showMap();
       drawCursor();
       if (map) map.setView([fastest.lat, fastest.lon], Math.max(map.getZoom(), 15));
     });
@@ -847,6 +851,36 @@
     });
   }
 
+  // ---------- Map and Stats views ----------
+  // Both live in this one page, so switching never interrupts a recording.
+
+  function inStats() { return document.body.classList.contains('view-stats'); }
+
+  function setView() {
+    const stats = location.hash === '#stats';
+    const changed = stats !== inStats();
+    if (stats) pause();
+    document.body.classList.toggle('view-stats', stats);
+    $('viewBtn').innerHTML = stats ? '&larr; Map' : 'Stats &rarr;';
+    $('viewTitle').textContent = stats ? 'Ride Stats' : 'Ride Map';
+    document.title = stats ? 'Ride Stats' : 'Ride Map';
+    if (changed) window.scrollTo(0, 0);
+    if (!stats && map) {
+      map.invalidateSize({ pan: false });
+      if (changed && current) {
+        drawTrack(needsFit);
+        drawCursor();
+      }
+    }
+  }
+
+  function goTo(view) {
+    history.pushState(null, '', location.pathname + location.search + (view === 'stats' ? '#stats' : ''));
+    setView();
+  }
+
+  function showMap() { if (inStats()) goTo('map'); else window.scrollTo(0, 0); }
+
   // Laptop: buttons sit in the header and over the map. Phone: below the map.
   function arrangeButtons() {
     const wide = window.matchMedia('(min-width: 900px) and (min-height: 560px)');
@@ -855,17 +889,18 @@
     const bar = document.querySelector('.bar');
     const back = $('backLink');
     const live = $('live');
+    const view = $('viewBtn');
     const nav = node('div', { className: 'nav-row' });
     const place = () => {
       if (wide.matches) {
         bar.prepend(back);
-        bar.querySelector('h1').after(live);
+        bar.querySelector('h1').after(live, view);
         bar.append(actions);
         document.querySelector('.mapwrap').append(tools);
         nav.remove();
       } else {
         // The title bar is hidden, so the way back leads the buttons.
-        nav.append(back, live);
+        nav.append(back, live, view);
         $('controls').append(nav, tools, actions);
       }
     };    wide.addEventListener('change', place);
@@ -874,8 +909,12 @@
 
   async function start() {
     wire();
-    arrangeButtons();    setupMap();
-    await loadRides();
+    arrangeButtons();
+    $('viewBtn').addEventListener('click', () => goTo(inStats() ? 'map' : 'stats'));
+    window.addEventListener('popstate', setView);
+    window.addEventListener('hashchange', setView);
+    setView();
+    setupMap();    await loadRides();
 
     // A ride still recording carries on here, so switching pages loses nothing.
     const open = rides.find((r) => r.status === 'recording' && Date.now() - (r.lastT || r.createdAt) < RD.RESUME_WINDOW_MS);

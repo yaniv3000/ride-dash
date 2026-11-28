@@ -460,13 +460,19 @@
     return best;
   }
 
+  // Width covered by the buttons floating over the map (sideways phone only).
+  function coveredRight() {
+    const rail = document.querySelector('.controls > .nav-row');
+    return rail && window.matchMedia('(orientation: landscape) and (max-height: 559px)').matches ? rail.offsetWidth : 0;
+  }
+
   function fitRide() {
     if (!map || !current) return;
     map.invalidateSize({ pan: false });
     const wide = $('map').clientWidth > 700;
     map.fitBounds(current.points.map((p) => [p.lat, p.lon]), {
       paddingTopLeft: wide ? [240, 60] : [24, 24],
-      paddingBottomRight: wide ? [60, 50] : [24, 50],
+      paddingBottomRight: coveredRight() ? [coveredRight() + 20, 40] : wide ? [60, 50] : [24, 50],
       maxZoom: 16, animate: false
     });
   }
@@ -539,7 +545,7 @@
     const at = map.latLngToContainerPoint(rider.getLatLng());
     // Move only when the marker is about to leave, so a whole-ride view stays put.
     const edge = 30;
-    if (at.x < edge || at.x > size.x - edge || at.y < edge || at.y > size.y - edge) {
+    if (at.x < edge || at.x > size.x - edge - coveredRight() || at.y < edge || at.y > size.y - edge) {
       map.panTo(rider.getLatLng(), { animate: false });
     }
   }

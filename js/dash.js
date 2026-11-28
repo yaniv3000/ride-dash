@@ -83,21 +83,31 @@
     tapeFrame = requestAnimationFrame(glide);
   }
 
-  // ---------- Speed bar ----------
+  // ---------- Analog dial ----------
 
-  function buildSpeedBar() {
-    const u = RD.units.get();
-    $('segments').replaceChildren(...Array.from({ length: u.barSegments }, () => document.createElement('i')));
-    const labels = [];
-    for (let value = 0; value <= u.barMax; value += u.barStep) {
-      const label = document.createElement('span');
-      label.textContent = String(value);
-      label.style.left = (value / u.barMax * 100) + '%';
-      labels.push(label);
+  const DIAL_START = -135; // degrees from straight up, at zero
+  const DIAL_SWEEP = 270;
+
+  function buildDial() {
+    const max = RD.units.get().dialMax;
+    const at = (radius, value) => {
+      const a = (DIAL_START + DIAL_SWEEP * value / max) * Math.PI / 180;
+      return [200 + radius * Math.sin(a), 200 - radius * Math.cos(a)];
+    };
+    const marks = [];
+    for (let value = 0; value <= max; value++) {
+      const major = value % 10 === 0;
+      const middle = value % 5 === 0;
+      const [x1, y1] = at(major ? 162 : middle ? 167 : 173, value);
+      const [x2, y2] = at(180, value);
+      marks.push(svgEl('line', { x1, y1, x2, y2, class: 'dial-tick' + (major ? ' major' : '') }));
+      if (major) {
+        const [x, y] = at(136, value);
+        marks.push(svgEl('text', { x, y, class: 'dial-number' }, String(value)));
+      }
     }
-    $('scale').replaceChildren(...labels);
+    $('marks').replaceChildren(...marks);
   }
-
   // ---------- Drawing ----------
 
   function fixAge() {
@@ -117,8 +127,8 @@
     const speed = !recorder.running || !fix ? 0 : stale ? null : fix.speed;
     $('speed').textContent = RD.fmt.speed(speed, u);
     $('unit').textContent = u.speedLabel.toUpperCase();
-    const lit = speed == null ? 0 : Math.round(Math.min(1, speed * u.speed / u.barMax) * u.barSegments);
-    Array.from($('segments').children).forEach((segment, i) => segment.classList.toggle('on', i < lit));
+    const portion = speed == null ? 0 : Math.min(1, speed * u.speed / u.dialMax);
+    $('needle').style.transform = `rotate(${DIAL_START + DIAL_SWEEP * portion}deg)`;
     $('cockpit').classList.toggle('stale', stale);
   }
 
@@ -128,12 +138,20 @@
     $('cockpit').classList.toggle('held', held);
     if (heading == null) {
       $('cardinal').textContent = '––';
-      $('degrees').textContent = recorder.running ? 'ride to get heading' : 'no heading yet';
+      $('degrees').textContent = '---°';
       return;
     }
     turnTape(heading);
     $('cardinal').textContent = RD.geo.cardinal(heading);
-    $('degrees').textContent = String(Math.round(heading) % 360).padStart(3, '0') + '°' + (held ? ' last' : '');
+    $('degrees').textContent = String(Math.round(heading) % 360).padStart(3, '0') + '°';
+  }
+
+  // Latitude and longitude, dimmed when the position isn't live.
+  function drawPosition() {
+    const text = (value, positive, negative) => `${Math.abs(value).toFixed(5)}° ${value < 0 ? negative : positive}`;
+    $('lat').textContent = place ? text(place.lat, 'N', 'S') : '--';
+    $('lon').textContent = place ? text(place.lon, 'E', 'W') : '--';
+    $('coords').classList.toggle('old', !recorder.running || !fix || isStale());
   }
 
   function drawTrip() {
@@ -245,6 +263,7 @@
   function usePlace(lat, lon, force) {
     const first = !place;
     place = { lat, lon };
+    drawPosition();
     RideTheme.updatePlace(lat, lon);
     if (first || Date.now() - sunsetDrawnAt > 30000) drawSunset();
     weather.update(lat, lon, force);
@@ -266,6 +285,7 @@
   function drawClock() { $('clock').textContent = RD.fmt.clock(Date.now()).replace(/\s?[AP]\.?M\.?$/i, ''); }
 
   function drawAll() {
+    drawPosition();
     drawClock();
     drawSpeed();
     drawHeading();
@@ -427,17 +447,9 @@
   });
 
   function labelButtons() {
-    $('unitBtn').textContent = RD.units.get().speedLabel;
     document.querySelectorAll('[data-mode]').forEach((button) =>
       button.setAttribute('aria-pressed', String(button.dataset.mode === RideTheme.choice())));
   }
-  $('unitBtn').addEventListener('click', () => {
-    RD.units.toggle();
-    labelButtons();
-    buildSpeedBar();
-    drawAll();
-    drawWeather();
-  });
   document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => {
     RideTheme.set(button.dataset.mode);
     labelButtons();
@@ -473,7 +485,7 @@
   window.addEventListener('pageshow', (e) => { if (e.persisted && !recorder.running) restore(); });
 
   buildTape();
-  buildSpeedBar();
+  buildDial();
   labelButtons();
   drawAll();
   drawWeather();
@@ -487,7 +499,7 @@
       .catch(() => {});
   }
 
-  setInterval(() => { drawClock(); drawSpeed(); drawHeading(); drawTrip(); drawStatus(); drawBanner(); }, 1000);
+  setInterval(() => { drawClock(); drawPosition(); drawSpeed(); drawHeading(); drawTrip(); drawStatus(); drawBanner(); }, 1000);
   const refreshWeather = () => {
     if (document.hidden) return;
     if (place) weather.update(place.lat, place.lon, false);

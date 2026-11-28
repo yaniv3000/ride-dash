@@ -94,6 +94,18 @@
 .empty h2 { margin: 0 0 6px; font-size: 1.15rem; }
 .empty p { margin: 0 0 14px; color: var(--ink-2); }
 
+/* Phone: buttons in their own block under the map, leaving the map clear. */
+.controls { order: 3; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 0; }
+.controls .map-tools { position: static; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+.controls .seg { box-shadow: none; }
+.controls .seg button { flex: 1 1 0; min-height: 44px; font-size: 0.86rem; }
+.controls .bar-actions { width: 100%; }
+.controls .bar-actions .btn { min-height: 44px; }
+.mapwrap .readout { top: 10px; }
+@media not all and (min-width: 900px) and (min-height: 560px) {
+  .leaflet-control-zoom { display: none; } /* pinch to zoom instead */
+}
+
 /* Markers */
 .pin { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #fff; color: #fff; font: 800 11px/1 system-ui, sans-serif; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.55); }
 .pin-start { background: #087a0c; }
@@ -156,6 +168,7 @@ dialog input[type="text"] { width: 100%; padding: 11px 12px; border: 1px solid v
 
 /* Laptop and desktop */
 @media (min-width: 900px) and (min-height: 560px) {
+  .controls { display: none; }
   .app {
     display: grid;
     height: 100dvh;
@@ -181,7 +194,7 @@ dialog input[type="text"] { width: 100%; padding: 11px 12px; border: 1px solid v
   .summary { padding: 12px 16px 24px; border-top: 1px solid var(--line); }
 
   .mapwrap { grid-area: map; height: auto; min-height: 0; }
-  .readout { top: 14px; left: 14px; padding: 12px 18px 12px; border-radius: 18px; min-width: 190px; }
+  .mapwrap .readout { top: 14px; left: 14px; padding: 12px 18px 12px; border-radius: 18px; min-width: 190px; }
   .r-speed b { font-size: clamp(3.6rem, 9vh, 6rem); }
   .r-speed small { font-size: 1.05rem; }
   .r-heading svg { width: 40px; height: 40px; }
@@ -205,7 +218,7 @@ dialog input[type="text"] { width: 100%; padding: 11px 12px; border: 1px solid v
   .charts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .charts:has(#elevFigure[hidden]) { grid-template-columns: minmax(0, 1fr); }
   .plot-speed, .plot-elev { height: clamp(96px, 18vh, 140px); }
-  .readout { top: 12px; left: 12px; padding: 9px 14px; min-width: 160px; }
+  .mapwrap .readout { top: 12px; left: 12px; padding: 9px 14px; min-width: 160px; }
   .r-speed b { font-size: 3.5rem; }
   .r-heading svg { width: 32px; height: 32px; }
   .r-heading span { font-size: 1.35rem; }

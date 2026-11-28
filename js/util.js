@@ -37,16 +37,10 @@ RD.prefs = {
   }
 };
 
+// Miles only.
 RD.units = (() => {
-  const SYSTEMS = {
-    mph: { key: 'mph', speed: 2.2369362921, speedLabel: 'mph', dist: 1 / 1609.344, distLabel: 'mi', elev: 3.280839895, elevLabel: 'ft', temp: (c) => c * 9 / 5 + 32, tempLabel: '°F', barMax: 100, barStep: 20, barSegments: 25 },
-    kmh: { key: 'kmh', speed: 3.6, speedLabel: 'km/h', dist: 1 / 1000, distLabel: 'km', elev: 1, elevLabel: 'm', temp: (c) => c, tempLabel: '°C', barMax: 160, barStep: 40, barSegments: 32 }
-  };
-  let key = RD.prefs.get('units', 'mph') === 'kmh' ? 'kmh' : 'mph';
-  return {
-    get: () => SYSTEMS[key],
-    toggle() { key = key === 'mph' ? 'kmh' : 'mph'; RD.prefs.set('units', key); return SYSTEMS[key]; }
-  };
+  const MILES = { speed: 2.2369362921, speedLabel: 'mph', dist: 1 / 1609.344, distLabel: 'mi', elev: 3.280839895, elevLabel: 'ft', temp: (c) => c * 9 / 5 + 32, tempLabel: '°F', dialMax: 80 };
+  return { get: () => MILES };
 })();
 
 RD.fmt = {

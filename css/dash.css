@@ -17,6 +17,13 @@
   --bad: #a81d16;
   --sun: #d98200;
   --water: #1c5cab;
+  --face: #fbfaf4;
+  --face-edge: #22251f;
+  --lcd: #e3e9d8;
+  --needle: #d32f00;
+  --chrome-1: #d9dde0;
+  --chrome-2: #61676c;
+  --chrome-3: #aab0b5;
 }
 /* Night: dim amber on true black. Little blue light and no bright white. */
 :root[data-theme="night"] body.dash {
@@ -34,6 +41,13 @@
   --bad: #de5446;
   --sun: #d6962a;
   --water: #b58a58;
+  --face: #070503;
+  --face-edge: #000000;
+  --lcd: #160f07;
+  --needle: #ff4a1c;
+  --chrome-1: #6b5a45;
+  --chrome-2: #1c150e;
+  --chrome-3: #3d3225;
   --chart-speed: #f58200; /* focus rings stay warm at night */
 }
 
@@ -144,7 +158,7 @@ body.dash {
 .sunset.soon { border: 2px solid var(--accent); }
 .sunset.soon .s-body span { color: var(--accent); }
 
-.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .tools .btn { min-height: 40px; padding: 4px 2px; font-size: 0.8rem; }
 
 /* ---------- Middle: compass strip and speed ---------- */
@@ -178,33 +192,42 @@ body.dash {
   border-bottom: 13px solid var(--accent);
 }
 
-.heading { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin: 1px 0 0; line-height: 1.05; white-space: nowrap; }
-.heading b { font-size: clamp(1.9rem, 11vh, 3.2rem); }
-.heading span { font-size: clamp(1.1rem, 5.5vh, 1.6rem); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-.speed-area { position: relative; flex: 1; min-height: 0; margin: 2px 0; }
+/* Round analog gauge: metal bezel, needle, and a small digital window. */
+.speed-area { position: relative; flex: 1; min-height: 0; margin-top: 5px; }
 #speedDial { position: absolute; inset: 0; width: 100%; height: 100%; }
-#speed { fill: var(--ink); font-size: 226px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
-.unit { margin: 0; text-align: center; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.16em; color: var(--muted); line-height: 1.2; }
-
-.speedbar { flex: none; margin-top: 3px; }
-.segments { display: flex; gap: 3px; height: clamp(12px, 5vh, 24px); }
-.segments i { flex: 1; border-radius: 2px; background: var(--surface-2); transform: skewX(-14deg); }
-.segments i.on { background: var(--accent); }
-.scale { position: relative; height: 15px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-.scale span { position: absolute; top: 0; transform: translateX(-50%); }
-.scale span:first-child { transform: none; }
-.scale span:last-child { transform: translateX(-100%); }
+#chrome .c1 { stop-color: var(--chrome-1); }
+#chrome .c2 { stop-color: var(--chrome-2); }
+#chrome .c3 { stop-color: var(--chrome-3); }
+.bezel { fill: url(#chrome); }
+.face { fill: var(--face); stroke: var(--face-edge); stroke-width: 3; }
+.dial-tick { stroke: var(--muted); stroke-width: 2; }
+.dial-tick.major { stroke: var(--ink); stroke-width: 4.5; }
+.dial-number { fill: var(--ink); font-size: 35px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+#unit { fill: var(--muted); font-size: 18px; font-weight: 800; text-anchor: middle; letter-spacing: 0.14em; }
+.lcd { fill: var(--lcd); stroke: var(--line); stroke-width: 2; }
+#speed { fill: var(--ink); font-size: 64px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.heading { text-anchor: middle; }
+#cardinal { fill: var(--ink); font-size: 29px; font-weight: 700; }
+#degrees { fill: var(--muted); font-size: 21px; font-weight: 600; }
+#needle { transform: rotate(-135deg); transform-origin: 200px 200px; transition: transform 0.4s ease-out; }
+#needle path { fill: var(--needle); }
+.hub { fill: url(#chrome); }
+.hub-cap { fill: var(--face); }
 
 .cockpit.stale #speed { fill: var(--muted); }
+.cockpit.stale #needle { opacity: 0.25; }
 .cockpit.held .heading, .cockpit.held #tape { opacity: 0.5; }
+.coords { flex: none; display: flex; justify-content: center; gap: 18px; margin: 4px 0 0; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.coords i { font-style: normal; font-size: 0.8rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+.coords b { font-size: clamp(1.1rem, 5.6vh, 1.6rem); font-weight: 700; }
+.coords.old b { color: var(--muted); }
 
-/* Warnings sit over the speed bar, never over the speed. Tap to dismiss. */
+/* Warnings sit over the compass strip, never over the gauge. Tap to dismiss. */
 .banner {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 0;
   z-index: 5;
   padding: 6px 28px 6px 11px;
   border: 2px solid var(--warn);
@@ -280,7 +303,7 @@ body.dash {
   .rotate-hint { grid-area: hint; display: block; margin: 0; padding: 8px 12px; border: 1.5px dashed var(--accent); border-radius: 12px; text-align: center; font-size: 0.82rem; font-weight: 700; }
   .status { grid-area: status; }
   .col-center { grid-area: middle; }
-  .speed-area { flex: none; height: min(26vh, 52vw); }
+  .speed-area { flex: none; height: min(92vw, 52vh); }
   .banner { position: static; margin-top: 6px; }
   .weather { grid-area: weather; }
   .sunset { grid-area: sunset; }

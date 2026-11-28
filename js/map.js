@@ -237,7 +237,7 @@
   function drawSplits() {
     const u = RD.units.get();
     const length = 1 / u.dist;
-    $('splitsTitle').textContent = (u.key === 'mph' ? 'Mile' : 'Kilometre') + ' splits';
+    $('splitsTitle').textContent = 'Mile splits';
     const splits = splitsOf(current.points, length);
     $('splitRows').replaceChildren(...splits.map((s) => {
       const moving = s.to.mt - s.from.mt;
@@ -297,7 +297,7 @@
     trackLayer.clearLayers();
     rider = null;
     const points = current.points;
-    const onStreetMap = $('map').parentElement.querySelector('[data-map="street"]').getAttribute('aria-pressed') === 'true';
+    const onStreetMap = document.querySelector('[data-map="street"]').getAttribute('aria-pressed') === 'true';
     const casing = onStreetMap ? '#171717' : '#ffffff';
     const line = (latlngs, options) => L.polyline(latlngs, Object.assign({ interactive: false, lineJoin: 'round', lineCap: 'round' }, options)).addTo(trackLayer);
 
@@ -372,7 +372,7 @@
     map.invalidateSize({ pan: false });
     const wide = $('map').clientWidth > 700;
     map.fitBounds(current.points.map((p) => [p.lat, p.lon]), {
-      paddingTopLeft: wide ? [240, 60] : [24, 56],
+      paddingTopLeft: wide ? [240, 60] : [24, 24],
       paddingBottomRight: wide ? [60, 50] : [24, 50],
       maxZoom: 16, animate: false
     });
@@ -797,14 +797,8 @@
     });
 
     function labelButtons() {
-      $('unitBtn').textContent = RD.units.get().speedLabel;
       $('themeBtn').textContent = 'Light: ' + RideTheme.label();
     }
-    $('unitBtn').addEventListener('click', () => {
-      RD.units.toggle();
-      labelButtons();
-      drawAll(false);
-    });
     $('themeBtn').addEventListener('click', () => { RideTheme.next(); labelButtons(); });
     document.addEventListener('themechange', () => setBasemap(chosenBasemap()));
     labelButtons();
@@ -816,9 +810,26 @@
     });
   }
 
+  // Laptop: buttons sit in the header and over the map. Phone: below the map.
+  function arrangeButtons() {
+    const wide = window.matchMedia('(min-width: 900px) and (min-height: 560px)');
+    const tools = document.querySelector('.map-tools');
+    const actions = document.querySelector('.bar-actions');
+    const place = () => {
+      if (wide.matches) {
+        document.querySelector('.bar').append(actions);
+        document.querySelector('.mapwrap').append(tools);
+      } else {
+        $('controls').append(tools, actions);
+      }
+    };
+    wide.addEventListener('change', place);
+    place();
+  }
+
   async function start() {
     wire();
-    setupMap();
+    arrangeButtons();    setupMap();
     await loadRides();
 
     // A ride still recording carries on here, so switching pages loses nothing.

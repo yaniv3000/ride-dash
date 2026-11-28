@@ -1,0 +1,297 @@
+/* Landscape dashboard for a phone mounted sideways: weather on the left, compass
+   and speed in the middle, trip on the right. One screen, no scrolling. */
+
+/* Day: black on white with heavy edges, to stand up to direct sun. */
+:root[data-theme="day"] body.dash {
+  --bg: #ffffff;
+  --surface: #eff0ea;
+  --surface-2: #dcdfd5;
+  --ink: #000000;
+  --ink-2: #161a14;
+  --muted: #434a40;
+  --line: #aeb4a8;
+  --accent: #bd3a00;
+  --accent-ink: #ffffff;
+  --good: #066d0a;
+  --warn: #7d4e00;
+  --bad: #a81d16;
+  --sun: #d98200;
+  --water: #1c5cab;
+}
+/* Night: dim amber on true black. Little blue light and no bright white. */
+:root[data-theme="night"] body.dash {
+  --bg: #000000;
+  --surface: #0d0905;
+  --surface-2: #21180e;
+  --ink: #ffd49a;
+  --ink-2: #d4a76c;
+  --muted: #9c7b50;
+  --line: #2e2113;
+  --accent: #f58200;
+  --accent-ink: #120700;
+  --good: #3f9e5f;
+  --warn: #d6962a;
+  --bad: #de5446;
+  --sun: #d6962a;
+  --water: #b58a58;
+  --chart-speed: #f58200; /* focus rings stay warm at night */
+}
+
+body.dash {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cockpit {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 1200px;
+  max-height: 700px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 2.2fr) minmax(156px, 1.05fr);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 12px;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+}
+.col { display: flex; flex-direction: column; gap: 7px; min-width: 0; min-height: 0; }
+.rotate-hint { display: none; }
+
+/* ---------- Left: GPS status, weather, tools ---------- */
+
+.status { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; }
+.clock { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pill .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.pill[data-state="good"] .dot { background: var(--good); }
+.pill[data-state="weak"] .dot, .pill[data-state="searching"] .dot { background: var(--warn); }
+.pill[data-state="lost"] { border-color: var(--bad); color: var(--bad); }
+.pill[data-state="lost"] .dot { background: var(--bad); }
+.pill[data-state="searching"] .dot { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+.weather {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.w-main { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.w-icon { width: clamp(36px, 12vh, 58px); height: clamp(36px, 12vh, 58px); flex: none; }
+.w-temp { font-size: clamp(2.3rem, 13vh, 3.8rem); font-weight: 700; line-height: 1; white-space: nowrap; }
+.w-cond { font-size: 0.86rem; font-weight: 700; line-height: 1.2; }
+.w-rows { display: flex; flex-direction: column; margin-top: 2px; }
+.w-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 1px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+.w-row span { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.w-row b { font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.w-warn { align-self: stretch; margin-top: 2px; padding: 2px 8px; border-radius: 7px; border: 1.5px solid var(--warn); color: var(--warn); font-size: 0.78rem; font-weight: 800; text-align: center; }
+.w-note { font-size: 0.6rem; color: var(--muted); }
+.weather.old .w-temp, .weather.old .w-rows { opacity: 0.55; }
+
+.w-icon .sun { fill: var(--sun); }
+.w-icon .sun-ray { fill: none; stroke: var(--sun); stroke-width: 3.5; stroke-linecap: round; }
+.w-icon .moon { fill: var(--sun); }
+.w-icon .cloud { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; stroke-linejoin: round; }
+.w-icon .line { fill: none; stroke: var(--ink-2); stroke-width: 3; stroke-linecap: round; }
+.w-icon .drop { fill: none; stroke: var(--water); stroke-width: 3.5; stroke-linecap: round; }
+.w-icon .flake { fill: none; stroke: var(--water); stroke-width: 5; stroke-linecap: round; }
+.w-icon .bolt { fill: var(--sun); }
+
+.sunset { flex: none; padding: 4px 10px 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sunset p { margin: 0; white-space: nowrap; }
+.s-head { display: flex; align-items: center; gap: 5px; font-size: 0.65rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.s-head svg { width: 15px; height: 15px; fill: none; stroke: var(--sun); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s-body { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; line-height: 1.1; }
+.s-body b { font-size: clamp(1.35rem, 7vh, 2rem); }
+.s-body span { font-size: 0.68rem; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.sunset.soon { border: 2px solid var(--accent); }
+.sunset.soon .s-body span { color: var(--accent); }
+
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.tools .btn { min-height: 40px; padding: 4px 2px; font-size: 0.8rem; }
+
+/* ---------- Middle: compass strip and speed ---------- */
+
+.col-center { position: relative; gap: 0; }
+.compass {
+  position: relative;
+  flex: none;
+  height: clamp(40px, 13vh, 64px);
+  border-bottom: 2px solid var(--line);
+}
+#tape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+.tick { stroke: var(--muted); stroke-width: 1.5; }
+.tick.major { stroke: var(--ink); stroke-width: 2.5; }
+.tape-label { fill: var(--ink-2); font-size: 17px; font-weight: 700; text-anchor: middle; }
+.tape-label.main { fill: var(--ink); font-size: 23px; }
+.tape-label.north { fill: var(--accent); }
+.pointer {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translateX(-50%);
+  border: 9px solid transparent;
+  border-top: 0;
+  border-bottom: 13px solid var(--accent);
+}
+
+.heading { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin: 1px 0 0; line-height: 1.05; white-space: nowrap; }
+.heading b { font-size: clamp(1.9rem, 11vh, 3.2rem); }
+.heading span { font-size: clamp(1.1rem, 5.5vh, 1.6rem); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.speed-area { position: relative; flex: 1; min-height: 0; margin: 2px 0; }
+#speedDial { position: absolute; inset: 0; width: 100%; height: 100%; }
+#speed { fill: var(--ink); font-size: 226px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.unit { margin: 0; text-align: center; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.16em; color: var(--muted); line-height: 1.2; }
+
+.speedbar { flex: none; margin-top: 3px; }
+.segments { display: flex; gap: 3px; height: clamp(12px, 5vh, 24px); }
+.segments i { flex: 1; border-radius: 2px; background: var(--surface-2); transform: skewX(-14deg); }
+.segments i.on { background: var(--accent); }
+.scale { position: relative; height: 15px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.scale span { position: absolute; top: 0; transform: translateX(-50%); }
+.scale span:first-child { transform: none; }
+.scale span:last-child { transform: translateX(-100%); }
+
+.cockpit.stale #speed { fill: var(--muted); }
+.cockpit.held .heading, .cockpit.held #tape { opacity: 0.5; }
+
+/* Warnings sit over the speed bar, never over the speed. Tap to dismiss. */
+.banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding: 6px 28px 6px 11px;
+  border: 2px solid var(--warn);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.banner::after { content: "\00d7"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--muted); }
+.banner.error { border-color: var(--bad); }
+
+/* ---------- Right: trip, riding mode, start and end ---------- */
+
+.trip { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.trip .stat { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 10px; }
+.stat dt { font-size: 0.68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.stat dd { margin: 0; white-space: nowrap; line-height: 1.05; }
+.stat b { font-size: clamp(1.55rem, 8.6vh, 2.7rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat small { font-size: 0.76rem; color: var(--muted); font-weight: 700; margin-left: 2px; }
+
+.modes { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.modes button { min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.modes button + button { border-left: 1px solid var(--line); }
+.modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.btn.big { flex: none; width: 100%; min-height: clamp(48px, 16vh, 76px); padding-inline: 8px; font-size: 1.2rem; font-weight: 800; border-radius: 15px; }
+
+.hold { position: relative; overflow: hidden; border: 2.5px solid var(--bad); touch-action: none; -webkit-touch-callout: none; }
+.hold .fill { position: absolute; inset: 0; background: var(--bad); opacity: 0.38; transform: scaleX(0); transform-origin: left; }
+.hold.holding .fill { transform: scaleX(1); transition: transform 1.2s linear; }
+.hold .label { position: relative; }
+
+/* ---------- Dialogs ---------- */
+
+.dash dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); }
+.dash dialog a { color: var(--accent); }
+.dash dialog p b { color: var(--ink); }
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+.summary-grid .stat { padding: 6px 12px 8px; }
+.summary-grid b { font-size: 2rem; }
+
+/* Short screens, such as Safari with its toolbar showing, or smaller iPhones. */
+@media (orientation: landscape) and (max-height: 365px) {
+  .w-note { display: none; }
+  .weather { gap: 1px; padding-block: 4px; }
+  .w-row { padding: 0; }
+  .w-cond { font-size: 0.78rem; }
+  .tools .btn, .modes button { min-height: 34px; }
+  .col { gap: 5px; }
+}
+
+/* Upright isn't the design, but everything stays usable until the phone is turned. */
+@media (orientation: portrait) {
+  body.dash { overflow: auto; }
+  .cockpit {
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
+    max-width: 560px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: start;
+    gap: 9px;
+    grid-template-areas: "hint hint" "status status" "middle middle" "weather trip" "sunset trip" "modes modes" "action action" "tools tools";
+  }
+  .col-left, .col-right { display: contents; }
+  .rotate-hint { grid-area: hint; display: block; margin: 0; padding: 8px 12px; border: 1.5px dashed var(--accent); border-radius: 12px; text-align: center; font-size: 0.82rem; font-weight: 700; }
+  .status { grid-area: status; }
+  .col-center { grid-area: middle; }
+  .speed-area { flex: none; height: min(26vh, 52vw); }
+  .banner { position: static; margin-top: 6px; }
+  .weather { grid-area: weather; }
+  .sunset { grid-area: sunset; }
+  .trip { grid-area: trip; }
+  .trip .stat { min-height: 44px; }
+  .modes { grid-area: modes; }
+  #startBtn, #endBtn { grid-area: action; }
+  .tools { grid-area: tools; }
+  .stat b { font-size: 1.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill .dot { animation: none !important; }
+}
